@@ -1,0 +1,241 @@
+{
+  "exportedAtUtc": "2026-11-30T14:07:44.794Z",
+  "startIst": "2026-11-30 19:35:00 IST",
+  "endIstExclusive": "2026-11-30 19:37:00 IST",
+  "startUtc": "2026-11-30T14:05:00.000Z",
+  "endUtcExclusive": "2026-11-30T14:07:00.000Z",
+  "durationSeconds": 120,
+  "timeBasis": "Device capture time when synchronized; otherwise server receipt time. Both timestamp columns are retained.",
+  "telemetryRate": "Existing periodic logging every 10 seconds plus movement-triggered records; not a continuous 100 Hz raw acquisition.",
+  "rows": 96,
+  "movementRows": 48,
+  "byNode": {
+    "esp32-3013a5f4e9d4": {
+      "rows": 22,
+      "samples": 12,
+      "movements": 10,
+      "receiptFallback": 0
+    },
+    "esp32-7839a3f4e9d4": {
+      "rows": 24,
+      "samples": 12,
+      "movements": 12,
+      "receiptFallback": 0
+    },
+    "esp32-986aa3f4e9d4": {
+      "rows": 28,
+      "samples": 12,
+      "movements": 16,
+      "receiptFallback": 0
+    },
+    "esp32-d01de2f4e9d4": {
+      "rows": 22,
+      "samples": 12,
+      "movements": 10,
+      "receiptFallback": 0
+    }
+  },
+  "filename": "movement-2026-11-30-1935-1937-IST.csv",
+  "bytes": 33943,
+  "sha256": "9d6873d6640f128ef2e28d03d91cdf3ee27142ff8f81e02ca9b43487de37609f",
+  "verification": {
+    "window": {
+      "start": "2026-11-30T14:05:00.000Z",
+      "end": "2026-11-30T14:07:00.000Z",
+      "date": "2026-11-30",
+      "startIst": "19:35:00",
+      "endIst": "19:37:00"
+    },
+    "preflight": {
+      "documents": [
+        {
+          "lastSeen": {
+            "$date": "2026-11-30T14:05:17.600Z"
+          },
+          "nodeId": "esp32-d01de2f4e9d4",
+          "sensorReady": true,
+          "storageReady": true,
+          "version": "c0e1dc440b9b24d856098d845483aa49904e6a7e",
+          "lastMeasurementAt": {
+            "$date": "2026-11-30T14:05:17.047Z"
+          },
+          "pendingRecords": 1,
+          "timeSynced": true,
+          "calibrationRevision": "n1-20261125-v1"
+        },
+        {
+          "lastSeen": {
+            "$date": "2026-11-30T14:05:16.876Z"
+          },
+          "nodeId": "esp32-7839a3f4e9d4",
+          "pendingRecords": 1,
+          "sensorReady": true,
+          "storageReady": true,
+          "timeSynced": true,
+          "version": "c0e1dc440b9b24d856098d845483aa49904e6a7e",
+          "lastMeasurementAt": {
+            "$date": "2026-11-30T14:05:17.648Z"
+          },
+          "calibrationRevision": "n2-20261126-v2"
+        },
+        {
+          "lastSeen": {
+            "$date": "2026-11-30T14:05:16.570Z"
+          },
+          "nodeId": "esp32-986aa3f4e9d4",
+          "pendingRecords": 2,
+          "sensorReady": true,
+          "storageReady": true,
+          "timeSynced": true,
+          "version": "c0e1dc440b9b24d856098d845483aa49904e6a7e",
+          "lastMeasurementAt": {
+            "$date": "2026-11-30T14:05:17.521Z"
+          },
+          "calibrationRevision": "n3-20261126-v1"
+        },
+        {
+          "lastSeen": {
+            "$date": "2026-11-30T14:05:15.197Z"
+          },
+          "nodeId": "esp32-3013a5f4e9d4",
+          "pendingRecords": 0,
+          "sensorReady": true,
+          "storageReady": true,
+          "timeSynced": true,
+          "version": "c0e1dc440b9b24d856098d845483aa49904e6a7e",
+          "lastMeasurementAt": {
+            "$date": "2026-11-30T14:05:17.032Z"
+          },
+          "calibrationRevision": "n4-20261126-v1"
+        }
+      ],
+      "queryResultsCount": 4,
+      "appliedLimits": []
+    },
+    "endState": {
+      "documents": [
+        {
+          "lastSeen": {
+            "$date": "2026-11-30T14:06:48.568Z"
+          },
+          "nodeId": "esp32-d01de2f4e9d4",
+          "sensorReady": true,
+          "storageReady": true,
+          "pendingRecords": 0,
+          "timeSynced": true
+        },
+        {
+          "lastSeen": {
+            "$date": "2026-11-30T14:07:12.433Z"
+          },
+          "nodeId": "esp32-7839a3f4e9d4",
+          "pendingRecords": 0,
+          "sensorReady": true,
+          "storageReady": true,
+          "timeSynced": true
+        },
+        {
+          "lastSeen": {
+            "$date": "2026-11-30T14:07:12.402Z"
+          },
+          "nodeId": "esp32-986aa3f4e9d4",
+          "pendingRecords": 1,
+          "sensorReady": true,
+          "storageReady": true,
+          "timeSynced": true
+        },
+        {
+          "lastSeen": {
+            "$date": "2026-11-30T14:07:12.281Z"
+          },
+          "nodeId": "esp32-3013a5f4e9d4",
+          "pendingRecords": 0,
+          "sensorReady": true,
+          "storageReady": true,
+          "timeSynced": true
+        }
+      ],
+      "queryResultsCount": 4,
+      "appliedLimits": []
+    },
+    "independentCounts": {
+      "documents": [
+        {
+          "_id": "esp32-3013a5f4e9d4",
+          "rows": 22,
+          "movementRows": 10
+        },
+        {
+          "_id": "esp32-7839a3f4e9d4",
+          "rows": 24,
+          "movementRows": 12
+        },
+        {
+          "_id": "esp32-986aa3f4e9d4",
+          "rows": 28,
+          "movementRows": 16
+        },
+        {
+          "_id": "esp32-d01de2f4e9d4",
+          "rows": 22,
+          "movementRows": 10
+        }
+      ],
+      "count": 4,
+      "appliedLimits": []
+    },
+    "laterCounts": {
+      "documents": [
+        {
+          "_id": "esp32-3013a5f4e9d4",
+          "rows": 22,
+          "movementRows": 10
+        },
+        {
+          "_id": "esp32-7839a3f4e9d4",
+          "rows": 24,
+          "movementRows": 12
+        },
+        {
+          "_id": "esp32-986aa3f4e9d4",
+          "rows": 28,
+          "movementRows": 16
+        },
+        {
+          "_id": "esp32-d01de2f4e9d4",
+          "rows": 22,
+          "movementRows": 10
+        }
+      ],
+      "count": 4,
+      "appliedLimits": []
+    },
+    "driveFile": {
+      "id": "1J46feit0LmNZ3E0WC0rmDeFhzVAByKg3",
+      "title": "movement-2026-11-30-1935-1937-IST.csv",
+      "mime_type": "text/csv",
+      "size": "33943",
+      "url": "https://drive.google.com/file/d/1J46feit0LmNZ3E0WC0rmDeFhzVAByKg3/view?usp=drivesdk",
+      "display_url": "https://drive.google.com/file/d/1J46feit0LmNZ3E0WC0rmDeFhzVAByKg3/view?usp=drivesdk",
+      "file_or_folder": "file",
+      "created_time": null,
+      "modified_time": null,
+      "parent_ids": [
+        "1LS4ujcesuNqdK9BGF88hMt_6bEfhb6y8"
+      ],
+      "drive_id": null,
+      "current_user_can_share": null,
+      "has_augmented_permissions": null,
+      "shared": null,
+      "permissions": null,
+      "source_visibility_status": "access_not_verified"
+    },
+    "driveUrl": "https://drive.google.com/file/d/1J46feit0LmNZ3E0WC0rmDeFhzVAByKg3/view?usp=drivesdk"
+  },
+  "movementOnlyFile": {
+    "filename": "movement-events-only-2026-11-30-1935-1937-IST.csv",
+    "rows": 48,
+    "bytes": 17348,
+    "sha256": "d3d8ab6840747bd58d7eff91a964c5b9d505d8ffb7c91a3bed07bd5d7856a694"
+  }
+}

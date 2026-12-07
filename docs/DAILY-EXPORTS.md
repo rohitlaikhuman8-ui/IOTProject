@@ -1,5 +1,7 @@
 # Daily CSV downloads and Google Drive copies
 
+**Current status — December 7, 2026:** Google authorization is complete. One hourly `runFleetBackup` trigger is installed, and the initial authorized setup execution completed successfully. Three actual Drive CSVs passed independent length/hash/row-count readback, with success receipts visible on the dashboard. See the [activation evidence](calibration/google-drive-activation-2026-12-07.json) and the dated section below. Earlier awaiting-authorization statements describe historical checkpoints.
+
 ## What is collected
 
 The dashboard exports Atlas telemetry into `sensor-data-YYYY-MM-DD.csv`. Each file covers **00:00 inclusive to the next 00:00 exclusive in Asia/Kolkata (IST)**. All-node exports include historical readings from retired nodes; an optional Node ID filter produces a separate per-node file. This is a cloud export, not the ESP32's rolling 256-record local journal.
@@ -146,3 +148,21 @@ At this November 28 checkpoint the dashboard showed all four nodes with last-see
 ### Prepared Google project — authorization pending
 
 The standalone [ESP32 daily data backup project](https://script.google.com/home/projects/1Gmonp8RUhPc_a_XQqYBI5j1J01JqkWB5sm44zCY7PZoUhNwoJSCh7O4K/edit) was created in the signed-in owner's Google account. The complete private setup script was installed/saved and the project renamed. Running the selected `configureFleetExport` reached Google's **Review permissions** prompt. **No permission grant, installed trigger or actual scheduled-job receipt has been verified yet.** The owner must review/approve Google access, then the first execution and Drive readback need verification. Do not create a second project or re-copy the token unnecessarily; continue from this existing editor. Its link grants no access by itself, and the private code/token is not stored in Git.
+
+## Authorization and first real backup verified — December 7, 2026
+
+The owner completed Google's consent flow and reported execution completed. Google execution history independently showed `configureFleetExport`, type Editor, start **10:46:42 as displayed**, duration **27.611 seconds**, status **Completed**. Its logs recorded trigger installation at **10:46:44**, followed by three verified file messages. Matching server receipts establish the corresponding verification times in IST below.
+
+The Triggers page showed exactly **one** time-based `runFleetBackup` trigger on `Head`. Its edit dialog was inspected: **Hour timer → Every hour**, with daily failure notifications. Inspection was cancelled without saving changes. At that checkpoint Last run displayed `-`: the successful first backup ran inside the setup invocation, and a subsequent clock-triggered invocation had not yet been observed. The hourly schedule is enabled; do not describe the initial Editor invocation as an independently observed timer execution. No second project/trigger was created and no credential was rotated.
+
+| IST data date | Readings | Bytes | Verified receipt (December 7 IST) |
+| --- | --- | --- | --- |
+| November 27 | 6,312 | 2,179,345 | 10:47:01.897 |
+| November 30 | 1,763 | 610,688 | 10:47:06.859 |
+| December 6 | 0 | 313 | 10:47:09.397 |
+
+All three files were independently downloaded through the Drive connector and checked against the production backup receipts: exact SHA-256, byte length, CSV row count, unique node/event IDs and requested IST date all passed. The November 27 file retains **all 6,307 earlier rows unchanged**, with **five additional IDs**. This verifies a refreshed earlier file rather than assuming the original analysis snapshot and current file are identical. The original export evidence/hash remains historical.
+
+The December 6 file contains only the CSV header/BOM because there were no matching Atlas readings. It is a successful zero-row export, not evidence that the devices were operating. The dashboard also showed zero of four nodes online during this verification; backup authorization does not restore hardware power/Wi-Fi or reconstruct missing readings.
+
+[Machine-readable activation/readback evidence](calibration/google-drive-activation-2026-12-07.json) and the [reviewed dashboard screenshot](images/dashboard-drive-active-2026-12-07.png) record this checkpoint. The dashboard now shows **Last verified backup** and links to recent Drive copies. Leave the installed trigger enabled; the laptop can be off. Normal operation does not require running `configureFleetExport` again. Check Google Executions if the backup becomes stale or fails; the existing retry/pending-plan procedure above still applies. Files remain in the [private daily data folder](https://drive.google.com/drive/folders/1LS4ujcesuNqdK9BGF88hMt_6bEfhb6y8).

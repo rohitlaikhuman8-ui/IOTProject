@@ -2,7 +2,7 @@
 
 An ESP32 connects to Wi-Fi, records telemetry locally, uploads it over HTTPS, and receives firmware releases through OTA. A Next.js application on Vercel authenticates each node, writes samples to MongoDB Atlas, and provides a password-protected dashboard.
 
-**Daily files:** [Daily CSV downloads and Google Drive setup](docs/DAILY-EXPORTS.md) provides full IST-day exports for all nodes or a selected node, including capture/receipt times, acceleration, movement and firmware/calibration IDs. The cloud job refreshes older days for delayed uploads. Google authorization and a verified first copy are required before automatic Drive saving is active; the dashboard shows that status explicitly.
+**Daily files:** [Daily CSV downloads and Google Drive setup](docs/DAILY-EXPORTS.md) provides full IST-day exports for all nodes or a selected node, including capture/receipt times, acceleration, movement and firmware/calibration IDs. The cloud job refreshes older days for delayed uploads. Google authorization completed on December 7: the hourly Drive trigger is installed, its initial backup passed real file readback, and the dashboard shows verified-copy status. No repeated setup is needed for normal daily collection.
 
 The hardware target is a **classic ESP32 DevKit with 4 MB flash** and an ADXL345 connected over I²C. X/Y/Z acceleration is reported in m/s², and the summary value is acceleration magnitude multiplied by sensitivity. GPIO 4 remains the capacitive setup input.
 

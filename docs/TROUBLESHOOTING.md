@@ -17,8 +17,8 @@ See the [complete operations and safety manual](OPERATING_MANUAL.md) for the ful
 
 | Symptom | Check and action |
 | --- | --- |
-| No setup AP | Read serial, verify power, hold GPIO 4 for four seconds, calibrate threshold |
-| AP starts unexpectedly | Raise or lower threshold based on actual released/touched readings, inspect pad wiring |
+| No setup AP | On startup-portal firmware, restart normally and join within 15 minutes. If still on old firmware, receive the OTA update through saved Wi-Fi first, use USB `portal`, or wait for network-failure recovery. Read serial if AP creation fails; no touch pad is assumed. |
+| AP starts on every boot | Expected with the [startup portal update](STARTUP-SETUP-PORTAL.md). Fast LED/setup mode lasts for its 15-minute window while saved Wi-Fi/cloud may work in parallel. On older firmware, inspect touch input and network-recovery state. |
 | Captive popup absent | Stay connected to setup AP despite no internet, open `http://192.168.4.1/` directly |
 | Cannot join AP | Use the latest password printed on serial, only one client is permitted |
 | AP disappears | The 15-minute setup window expired or settings triggered restart |

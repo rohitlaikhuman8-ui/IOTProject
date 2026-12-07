@@ -6,6 +6,8 @@ An ESP32 connects to Wi-Fi, records telemetry locally, uploads it over HTTPS, an
 
 The hardware target is a **classic ESP32 DevKit with 4 MB flash** and an ADXL345 connected over I²C. X/Y/Z acceleration is reported in m/s², and the summary value is acceleration magnitude multiplied by sensitivity. GPIO 4 remains the capacitive setup input.
 
+**No touch pad fitted:** the [startup setup-portal update](docs/STARTUP-SETUP-PORTAL.md) opens each updated node's password-protected setup Wi-Fi for 15 minutes after every boot, while immediately attempting saved Wi-Fi. Join its `ESP32-Setup-…` network and open `http://192.168.4.1/` to change SSID/password. Existing firmware must first connect to its saved network to receive the update. Hardware verification/adoption of this change is pending because no node is currently available.
+
 Four registered boards have been commissioned on release `408a075`, retaining separate identities and credentials. Online/Last-seen reflects each board's actual reporting. Captive-portal saving, 30 recent local records, and a complete 256-record download were verified on `esp32-7839a3f4e9d4`. See the [verification record](docs/VERIFICATION.md) for dated checkpoints and remaining hardware acceptance checks.
 
 Node 1 (`esp32-d01de2f4e9d4`) has completed six-position measurement and a held-out offline bench screen. Its measured corrections were installed as `n1-20261125-v1`, read back after two reboots, and confirmed in tagged Atlas telemetry. Calibration-capable firmware preserves separate per-node coefficients in NVS; the dashboard shows each revision. See [the calibration record and operating commands](docs/CALIBRATION.md) for accuracy limits and remaining on-device checks.
@@ -151,7 +153,7 @@ The `uploadfs` target replaces the filesystem and clears existing local logs. Us
 | Touch threshold | `30`, then calibrate for your board |
 | Sample interval | `60` seconds |
 
-Hold the GPIO 4 capacitive pad continuously for four seconds to reopen setup. The AP expires after 15 minutes. The hardware-derived Node ID appears as a read-only value.
+On firmware with the [startup portal update](docs/STARTUP-SETUP-PORTAL.md), setup opens for 15 minutes after every boot; power-cycle to reopen it when no touch pad is fitted. On older firmware, or for access without restarting, use USB Serial Monitor at 115200 baud and send `portal` with newline, or hold a fitted GPIO4 capacitive pad for four seconds. The hardware-derived Node ID appears as a read-only value.
 
 ## Normal startup, time and movement
 

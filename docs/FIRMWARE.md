@@ -16,6 +16,8 @@ Local builds use version `usb-dev`. The release workflow generates a Git-ignored
 
 ## Source responsibilities
 
+The [startup setup-portal update](STARTUP-SETUP-PORTAL.md) requests an explicit 15-minute AP on every boot, supporting boards without a touch pad. Its first saved-network probe starts immediately in AP+STA mode; normal offline-client stabilization/fallback scheduling remains available. Firmware publication does not establish physical fleet adoption; the linked record distinguishes build/release verification from the pending hardware check.
+
 | Function | Responsibility |
 | --- | --- |
 | `setup()` | Identity, NVS, filesystem, portal routes, rollback state |

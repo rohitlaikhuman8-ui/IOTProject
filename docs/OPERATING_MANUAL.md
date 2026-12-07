@@ -13,7 +13,7 @@ This is the operating reference for the classic ESP32 Dev Module with an ADXL345
 | USB port | COM5, rediscover if Windows changes it |
 | Sensor wiring | GPIO 21 → SDA, GPIO 22 → SCL, 3V3 → VCC, GND → GND |
 | Sensor identity | ADXL345 at 0x53, device ID 0xE5 |
-| Setup touch input | GPIO 4 / T0, using a capacitive pad |
+| Optional setup touch input | GPIO 4 / T0; operator reports no pad fitted, so use startup portal on updated firmware or USB `portal` |
 | Status LED | GPIO 2, normally the controllable blue LED |
 | Local portal | http://192.168.4.1/ while connected to setup Wi-Fi |
 | Test SSID | Sensor Testing |
@@ -32,7 +32,7 @@ The red power LED only indicates supply power. The controllable status LED and t
 7. Open the dashboard and sign in. The node should show Online after a recent accepted heartbeat or telemetry report.
 8. Check Sensor, Storage, Pending records, signal strength, and current acceleration.
 
-Existing credentials are reused automatically. A new node, or a configured node whose Wi-Fi remains unavailable after about 30 seconds, opens its setup AP. It continues attempting the saved network connection.
+Existing credentials are reused automatically. With the [startup setup-portal update](STARTUP-SETUP-PORTAL.md), every boot offers a password-protected 15-minute setup window and immediately attempts saved Wi-Fi in parallel. Setup mode/fast blinking during that window is normal even when the node is online. The physical change has not yet been verified on the fleet; old `c0e1dc4` firmware still opens setup for initial configuration, explicit USB/touch requests or a sustained network failure. Existing nodes need their saved network to receive the update first.
 
 From production release **`c0e1dc4`**, [stable fallback AP scheduling](FALLBACK-AP-AVAILABILITY.md) pauses station retries during an offline setup-client session, allowing reliable local access. Once the client leaves, a sixty-second AP-only interval precedes a fifteen-second saved-network probe. Explicit portal close ends that session and requests a station retry; if the saved network is still unavailable, automatic fallback can open again. A valid IP address is required for Wi-Fi/cloud readiness. The release is verified through OTA on all four commissioned nodes with saved calibrations intact.
 
@@ -55,7 +55,7 @@ Setup indication takes priority while the AP is active. GPIO 2 and active-high b
 ## 4. Open and use the captive portal
 
 1. Keep the ESP32 powered.
-2. Hold the GPIO 4 capacitive pad continuously for four seconds. The mechanical BOOT button is a different input.
+2. On updated startup-portal firmware, power the node on and join during its 15-minute setup window. If no pad is fitted and the window expired, power-cycle normally to reopen it. For old firmware or access without restarting, send USB `portal` at 115200 baud with newline. A fitted GPIO4 touch pad can still be held for four seconds; the mechanical BOOT button is a different input.
 3. Observe the fast status blink.
 4. Join `ESP32-Setup-7839a3f4e9d4` for the current board. Each setup name includes all 12 hardware ID digits. Older firmware used a shorter suffix that could collide between boards from the same vendor.
 5. Use that node's private setup AP password. It is generated and saved at first setup and printed on USB serial when the AP opens.
@@ -72,7 +72,7 @@ From release **`d05bb40`**, a portal opened automatically after a saved-network 
 
 ![Physical node setup panel and local logs](images/portal-live.png)
 
-If there is no touch pad, open USB Serial Monitor at 115200 baud with newline endings and send `portal`. On a first boot with no saved SSID, setup starts automatically.
+If there is no touch pad, the startup-portal update supplies setup after every boot. Until that release is installed, open USB Serial Monitor at 115200 baud with newline endings and send `portal`, or wait for the existing network-failure fallback. Opening setup never requires erasing saved settings. See [rollout prerequisites, radio behavior and pending hardware checks](STARTUP-SETUP-PORTAL.md).
 
 ## 5. Configuration field reference
 

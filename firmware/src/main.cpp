@@ -174,7 +174,7 @@ uint64_t nextSequence = 1;
 uint32_t verificationStarted;
 uint8_t sensorAddress = 0;
 String serialCommand;
-void startPortal(bool automatic = false);
+void startPortal(bool automatic = false, bool startup = false);
 void closePortal();
 void diagnoseStorage();
 // Association without a DHCP address cannot support DNS, HTTPS or recovery.
@@ -1069,11 +1069,16 @@ void exportLog() {
   Serial.printf("Log export %s: %u/%u bytes in %lu ms\n", complete && sent == totalBytes ? "complete" : "canceled", sent, totalBytes, millis() - started);
 }
 
-void startPortal(bool automatic) {
+void startPortal(bool automatic, bool startup) {
   bool ready = stationReady();
+  // A boot setup window must not postpone normal reporting by the AP-only
+  // recovery interval. Try saved Wi-Fi immediately; if it fails, the existing
+  // bounded probe/client-pause policy supplies stable local setup access.
+  bool probeSaved = startup && !ready && config["ssid"].is<const char *>() &&
+                    String(config["ssid"] | "").length();
   WiFi.setAutoReconnect(false);
   if (!ready && (WiFi.getMode() & WIFI_MODE_STA)) WiFi.disconnect(false, false);
-  WiFi.mode(ready ? WIFI_AP_STA : WIFI_AP);
+  WiFi.mode(ready || probeSaved ? WIFI_AP_STA : WIFI_AP);
   String name = "ESP32-Setup-" + nodeId.substring(6);
   if (!WiFi.softAP(name.c_str(), apPassword.c_str(), 1, false, 1)) {
     WiFi.mode(WIFI_STA);
@@ -1087,9 +1092,13 @@ void startPortal(bool automatic) {
   portalAutomatic = automatic;
   portalRecoveryTracking = false;
   portalStarted = millis();
-  portalStationPaused = !ready;
-  portalStationProbe = false;
+  portalStationPaused = !ready && !probeSaved;
+  portalStationProbe = probeSaved;
   portalRadioStarted = portalStarted;
+  if (probeSaved) {
+    WiFi.begin(config["ssid"].as<const char *>(), config["password"] | "");
+    Serial.println("Startup setup AP opened; connecting to saved Wi-Fi in parallel");
+  }
 }
 
 void closePortal() {
@@ -1430,7 +1439,10 @@ void setup() {
     portal.sendHeader("Location", "http://192.168.4.1/");
     portal.send(302, "text/plain", "");
   });
-  if (!config["ssid"].is<const char *>()) startPortal();
+  // Every boot offers a password-protected 15-minute setup window, even on
+  // boards without a fitted GPIO4 touch pad. Saved configuration is retained.
+  // Keep this an explicit portal so healthy cloud reporting does not close it.
+  startPortal(false, true);
   nextOta = millis() + 60000 + esp_random() % 60000;
   xTaskCreatePinnedToCore([](void *) {
     esp_task_wdt_add(nullptr);

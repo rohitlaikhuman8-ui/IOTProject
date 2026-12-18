@@ -87,3 +87,25 @@ The [extended post-close retry window](calibration/node1-physical-cycle-2026-12-
 
 
 The [maintenance restart observation](calibration/node1-physical-cycle-2026-12-18-maintenance-restart.json) reopened setup, rejoined the saved Wi-Fi and retained calibration and a local pending queue. At its final checkpoint the queue was **64**, with no successful cloud report yet in that boot. A hotspot-service restart (off ten seconds, then on with unchanged settings and USB power maintained) was requested from the operator to test recovery from persistent DNS failures. Its result remains pending. No claim of queue clearance, sustained cloud recovery or installation readiness is made. Keep power on while restoring connectivity; the local journal is bounded, not unlimited storage.
+
+
+## Hotspot restart follow-up
+
+After the operator confirmed the hotspot restart, [read-only USB observation](calibration/node1-hotspot-restart-2026-12-18.json) initially found no station address. The setup AP remained available and the queue reached 70. A laptop scan did not initially show Sensor Testing, but Node 1 later rejoined it automatically at `10.101.116.128`, without saving settings, opening another portal session or resetting the ESP32. Cloud heartbeat and telemetry HTTP 200 resumed, and the queue began falling. A 10-second telemetry transport timeout also occurred in this first window; initial reconnection alone does not prove that the backlog cleared.
+
+The existing release, exact calibration coefficients and private network credentials were retained. Only status commands were sent over USB during this recovery observation. No firmware patch or additional power-cycle was issued. The hotspot's unchanged internet availability does not explain away the earlier separately captured TLS allocation error; that firmware/resource investigation remains open.
+
+
+A [same-hotspot laptop probe](calibration/node1-hotspot-laptop-probe-2026-12-18.json) joined Sensor Testing temporarily, resolved the production hostname and fetched the public firmware manifest three times with HTTP 200. DNS took 0–15 ms; total HTTPS requests took 13,156, 6,282 and 5,813 ms. These timings include connection/TLS/response reading and are not direct API/Atlas latency measurements. The laptop returned to its original Wi-Fi and its temporary profile was deleted. Successful laptop requests establish a working route at those instants; they do not establish that the ESP32 had no DNS/allocation failures. One request exceeded the firmware's configured 10,000-ms cloud timeout, which warrants further slow-network investigation without claiming a proven common cause.
+
+
+The [five-minute drain observation](calibration/node1-hotspot-drain-2026-12-18.json) recorded 59 successful telemetry HTTP 200 responses and seven telemetry HTTP -1 responses, with seven captured DNS lookup errors and no new `-0x7F00` allocation errors. Its pending count peaked at 76 and ended at 38, so its explicit queue-clear criterion was not met. [Example delayed events independently present in Atlas](calibration/node1-hotspot-backlog-events-2026-12-18.json) came from the pre-maintenance boot `30d382f9b0f7e2a7438bb4358a296b79`, demonstrating delivery of previously queued samples rather than only a fresh presence heartbeat. A further read-only observation continued because the backlog was actively falling; all earlier failure evidence is retained.
+
+
+### Final recovery checkpoint
+
+The [continued drain and stability observation](calibration/node1-hotspot-drain-followup-2026-12-18.json) passed: zero pending records was observed, followed by at least 60 seconds of fresh cloud status (cloud age below 15 seconds) and no more than two in-flight records. The actual final USB checkpoint was **zero pending**, Wi-Fi connected, setup still active and application confirmed. Exact firmware and saved calibration coefficients matched the original baseline throughout. No additional ESP32 reset, portal-close or settings write was issued in either hotspot-recovery observation.
+
+An [independent Atlas checkpoint](calibration/node1-hotspot-cloud-2026-12-18.json) at **20:08:32.561 IST** reports boot `14aab26f8903aef4c63a6ed87d0727b2`, release `1b42219`, zero pending, 256 retained records in the preceding USB statuses, expected `n1-20261125-v1`, healthy sensor/storage and synchronized time. The presence mode is setup because the startup window remained open; that mode does not imply disconnected status. The cloud snapshot itself contains the selected fields only, not an independent export of all 256 local records.
+
+This passes eventual hotspot reconnection/backlog recovery after the operator intervention, with a short observed stability window. It does not establish a fixed reconnect deadline, indefinite outage capacity, exact once-only delivery of every queued ID, endurance, or resolution of the earlier TLS allocation failure. Those failures remain archived and the allocation investigation remains open before production acceptance. The node can remain powered and reporting while that separate work continues.

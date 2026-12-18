@@ -1,5 +1,7 @@
 # Setup portal on every boot — December 7, 2026
 
+**December 18 update:** release `1b42219` is published and installed/boot-confirmed on Node 1. Its automatically opened portal was joined and its full 256-record log downloaded; a separate USB-triggered restart reopened setup while saved Wi-Fi/cloud recovered. [Complete Node 1 result and remaining limits](NODE1-STARTUP-PORTAL-2026-12-18.md). Nodes 2–4 adoption, physical cold-start, full 15-minute expiry and new-release blocked-router checks remain unverified. The earlier no-hardware checkpoint below is retained as history.
+
 ## Requested behavior
 
 The operator confirmed that no GPIO4 touch pad is fitted and requested setup access whenever a node is powered up. The new firmware opens a **password-protected, 15-minute captive-portal window on every boot**, including power-on, reset and an OTA restart. Saved Wi-Fi/configuration, Node ID, credentials, calibration and local logs are retained. Opening setup does not require saving configuration again.
@@ -37,3 +39,5 @@ The pinned PlatformIO build (`espressif32 6.10.0`, Arduino ESP32 2.0.17, Arduino
 When hardware is available: verify the exact release and Node ID, observe the AP immediately after a normal restart with saved credentials, join/open the captive page, confirm automatic cloud/time recovery while setup stays available, and verify expiry without saving settings. Repeat with the router unavailable, then restore it and verify the existing local records/calibration and pending delivery. A subsequent boot must reopen setup. Do not erase NVS, upload a filesystem image or disable rollback to perform this check.
 
 The stable GitHub Actions release publishes only after source finalization on `main`; offline nodes receive it only after reconnecting. Publication status and the verified manifest/image are recorded below when available. Release availability is separate from confirmed adoption on each node.
+
+The [release workflow run 47765610045](https://github.com/rohitlaikhuman8-ui/IOTProject/actions/runs/47765610045) succeeded for commit `1b42219bcad75930aef5550f9c83df82add388cf`. The production manifest and downloaded image were verified at **1,236,144 bytes**, SHA-256 `5b4bef9684908a5085a9e23f904b2fc8207ea36a3c9031b215822f7c15cf6647`, with the exact commit embedded. Node 1's two hotspot OTA transfers were safely rejected after stalling; the same published bytes were subsequently installed into its inactive slot over USB with the old confirmed slot preserved. Boot confirmation, actual AP join/export, exact saved calibration and cloud recovery were observed. No release manifest change was needed for that per-node installation.

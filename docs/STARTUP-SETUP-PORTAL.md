@@ -1,6 +1,6 @@
 # Setup portal on every boot — December 7, 2026
 
-**December 18 update:** release `1b42219` is published and installed/boot-confirmed on Node 1. Its automatically opened portal was joined and its full 256-record log downloaded; a separate USB-triggered restart reopened setup while saved Wi-Fi/cloud recovered. [Complete Node 1 result and remaining limits](NODE1-STARTUP-PORTAL-2026-12-18.md). Node 1 subsequently passed full 15-minute expiry without intervention, retaining cloud connectivity and calibration. Nodes 2–4 adoption, physical cold-start and new-release blocked-router checks remain unverified. The earlier no-hardware checkpoint below is retained as history.
+**December 18 update:** release `1b42219` is published and installed/boot-confirmed on Node 1. Its automatically opened portal was joined and its full 256-record log downloaded; a separate USB-triggered restart reopened setup while saved Wi-Fi/cloud recovered. [Complete Node 1 result and remaining limits](NODE1-STARTUP-PORTAL-2026-12-18.md). Node 1 subsequently passed full 15-minute expiry without intervention, retaining cloud connectivity and calibration. Node 1 also passed operator-confirmed USB power-cycle portal reopening and exact retention of 31 protected records; subsequent cloud transport failures are documented in its result. Nodes 2–4 adoption and new-release blocked-router checks remain unverified. The earlier no-hardware checkpoint below is retained as history.
 
 ## Requested behavior
 

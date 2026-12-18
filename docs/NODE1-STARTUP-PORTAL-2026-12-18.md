@@ -4,7 +4,7 @@
 
 Node 1 (`esp32-d01de2f4e9d4`, MAC `d4:e9:f4:e2:1d:d0`, verified USB COM5) now runs published release **`1b42219bcad75930aef5550f9c83df82add388cf`**. The setup AP opened automatically on the first updated boot and again after a separate USB-triggered restart. The laptop successfully joined the password-protected AP, opened its page/status/settings and downloaded all 256 committed local records. Saved Wi-Fi/cloud recovered, time synchronized, calibration stayed exact and the queue reached zero. No `portal` command was used to open the updated startup session.
 
-The test used software/EN-style USB restart, not observed removal of the USB power supply. Full 15-minute expiry and blocked-router behavior of this new release were not retested in this session. Nodes 2–4 have not been verified on this release here. This installation result does not complete the remaining individual power-cut/rollback acceptance checks.
+The test used software/EN-style USB restart, not observed removal of the USB power supply. The subsequent full 15-minute expiry check passed as described below. Blocked-router behavior of this new release remains unverified. Nodes 2–4 have not been verified on this release here. This installation result does not complete the remaining individual power-cut/rollback acceptance checks.
 
 ## Diagnosis and release availability
 
@@ -43,3 +43,14 @@ An initial diagnostic reader produced duplicated/garbled output; a fresh buffere
 5. If the setup network appears briefly then changes during initial Wi-Fi association, reconnect to its same SSID; AP and station share the router's channel. If it never appears, check USB serial/status before reflashing or erasing anything.
 
 Keep a reliable supply connected during updates. Other nodes must separately receive the published release through their saved network (or verified application-only USB maintenance) before they have this startup behavior. See the [startup portal operating guide](STARTUP-SETUP-PORTAL.md).
+
+
+## Follow-up: natural expiry and next power-cycle baseline
+
+The [expiry observation](calibration/node1-startup-expiry-2026-12-18.json) ran without a reset or `portal-close` command. The startup AP was still active at 887.160 seconds after its opening UART marker. Its automatic closure message arrived at 900.076 seconds, and the next status at 902.194 seconds reported setup inactive, saved Wi-Fi connected, zero pending records and cloud age 1,649 ms. Host UART timing can lag the actual firmware timer slightly.
+
+The read-only journal check validated all 256 committed records with zero invalid records in 30,188 ms. Calibration remained exactly `n1-20261125-v1` with the coefficients above. A temporary upload backlog reached eight records and drained automatically. The release stayed confirmed; no reboot was observed during this window.
+
+After that completed test, a separate maintenance portal session captured a [power-cycle baseline](calibration/node1-powercycle-baseline-2026-12-18.json) and [raw 256-record export](retention/node1-powercycle-baseline-2026-12-18.ndjson). Its queue was zero before export, 30 recent event IDs were saved for an exact comparison, and the export SHA-256 is `2158d9e1c84d0a9c14fc11fbe1b1d487e98cfec056e8f870408fbfa0ca814053`. The helper closed only its own maintenance session and restored the laptop's original Wi-Fi. This later portal-close command was outside the natural-expiry test.
+
+**Next physical step remains pending:** with Node 1 powered only through its USB cable, unplug that cable until its LEDs are off, then reconnect the same cable. Keep Sensor Testing enabled and other nodes powered. Do not interrupt an active firmware update. Verify a new boot, automatic setup reopening, exact saved calibration/settings, cloud/time recovery and matching protected record IDs after reconnection. If delayed long enough for the bounded acknowledged log to rotate, take a fresh baseline before the test; missing old acknowledged records must not be misreported as power-loss damage. This is a normal power-cycle check, not a measured brownout or a cut timed during flash programming.

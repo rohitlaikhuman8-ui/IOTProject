@@ -1,24 +1,26 @@
-# IOTProject — ESP32 fleet telemetry
+**Node 1 TLS canary:** [repair, test results and operating procedure](docs/NODE1-TLS-MEMORY-FIX.md). Changes are isolated to Node 1; the stable fleet manifest and other nodes remain unchanged.
+
+# IOTProject â€” ESP32 fleet telemetry
 
 An ESP32 connects to Wi-Fi, records telemetry locally, uploads it over HTTPS, and receives firmware releases through OTA. A Next.js application on Vercel authenticates each node, writes samples to MongoDB Atlas, and provides a password-protected dashboard.
 
 **Daily files:** [Daily CSV downloads and Google Drive setup](docs/DAILY-EXPORTS.md) provides full IST-day exports for all nodes or a selected node, including capture/receipt times, acceleration, movement and firmware/calibration IDs. The cloud job refreshes older days for delayed uploads. Google authorization completed on December 7: the hourly Drive trigger is installed, its initial backup passed real file readback, and the dashboard shows verified-copy status. No repeated setup is needed for normal daily collection.
 
-The hardware target is a **classic ESP32 DevKit with 4 MB flash** and an ADXL345 connected over I²C. X/Y/Z acceleration is reported in m/s², and the summary value is acceleration magnitude multiplied by sensitivity. GPIO 4 remains the capacitive setup input.
+The hardware target is a **classic ESP32 DevKit with 4 MB flash** and an ADXL345 connected over IÂ²C. X/Y/Z acceleration is reported in m/sÂ², and the summary value is acceleration magnitude multiplied by sensitivity. GPIO 4 remains the capacitive setup input.
 
-**No touch pad fitted:** the [startup setup-portal update](docs/STARTUP-SETUP-PORTAL.md) opens each updated node's password-protected setup Wi-Fi for 15 minutes after every boot, while immediately attempting saved Wi-Fi. Join its `ESP32-Setup-…` network and open `http://192.168.4.1/` to change SSID/password. Existing firmware must first connect to its saved network to receive the update. [Node 1 installation and startup-portal access were verified on December 18](docs/NODE1-STARTUP-PORTAL-2026-12-18.md), including a separate USB-triggered restart, exact saved calibration, full local-log download and cloud recovery. Node 1 also passed automatic 15-minute expiry without intervention. Node 1 subsequently passed operator-confirmed USB power-cycle portal reopening and exact retention of 31 protected records; cloud transport/DNS failures during follow-up subsequently recovered after a hotspot restart, reaching zero pending on USB and Atlas. The earlier TLS allocation error still requires investigation. Nodes 2–4 adoption remains unverified.
+**No touch pad fitted:** the [startup setup-portal update](docs/STARTUP-SETUP-PORTAL.md) opens each updated node's password-protected setup Wi-Fi for 15 minutes after every boot, while immediately attempting saved Wi-Fi. Join its `ESP32-Setup-â€¦` network and open `http://192.168.4.1/` to change SSID/password. Existing firmware must first connect to its saved network to receive the update. [Node 1 installation and startup-portal access were verified on December 18](docs/NODE1-STARTUP-PORTAL-2026-12-18.md), including a separate USB-triggered restart, exact saved calibration, full local-log download and cloud recovery. Node 1 also passed automatic 15-minute expiry without intervention. Node 1 subsequently passed operator-confirmed USB power-cycle portal reopening and exact retention of 31 protected records; cloud transport/DNS failures during follow-up subsequently recovered after a hotspot restart, reaching zero pending on USB and Atlas. The earlier TLS allocation error still requires investigation. Nodes 2â€“4 adoption remains unverified.
 
 Four registered boards have been commissioned on release `408a075`, retaining separate identities and credentials. Online/Last-seen reflects each board's actual reporting. Captive-portal saving, 30 recent local records, and a complete 256-record download were verified on `esp32-7839a3f4e9d4`. See the [verification record](docs/VERIFICATION.md) for dated checkpoints and remaining hardware acceptance checks.
 
 Node 1 (`esp32-d01de2f4e9d4`) has completed six-position measurement and a held-out offline bench screen. Its measured corrections were installed as `n1-20261125-v1`, read back after two reboots, and confirmed in tagged Atlas telemetry. Calibration-capable firmware preserves separate per-node coefficients in NVS; the dashboard shows each revision. See [the calibration record and operating commands](docs/CALIBRATION.md) for accuracy limits and remaining on-device checks.
 
-Node 2 now runs **`n2-20261126-v2`**, saved and verified after reboot. It passed independent raw-data and on-device supported-pose numeric bench screens; the latter averaged 9.881484 m/s² (+0.763098%). The failed v1 trial is superseded and retained in history. Node 3 runs **`n3-20261126-v1`**, likewise saved/read back after reboot and independently checked offline and on-device; its final mean magnitude was **9.939455 m/s² (+1.354238%)**. Node 4 now runs **`n4-20261126-v1`**, saved/reboot-verified and passed independent offline and on-device checks, final mean **9.702494 m/s² (-1.062093%)**. All four nodes have their own installed correction and recorded numeric bench screen. Physical level was visually estimated, so these are limited bench results, not certified full orientation/temperature accuracy. A dashboard revision identifies applied settings, not production acceptance; see the complete calibration record. Later dated records below cover controlled gross movement and selected Node 4 power-cut/rollback checks; quantified threshold, physical write/brownout and endurance acceptance remain limited or open.
+Node 2 now runs **`n2-20261126-v2`**, saved and verified after reboot. It passed independent raw-data and on-device supported-pose numeric bench screens; the latter averaged 9.881484 m/sÂ² (+0.763098%). The failed v1 trial is superseded and retained in history. Node 3 runs **`n3-20261126-v1`**, likewise saved/read back after reboot and independently checked offline and on-device; its final mean magnitude was **9.939455 m/sÂ² (+1.354238%)**. Node 4 now runs **`n4-20261126-v1`**, saved/reboot-verified and passed independent offline and on-device checks, final mean **9.702494 m/sÂ² (-1.062093%)**. All four nodes have their own installed correction and recorded numeric bench screen. Physical level was visually estimated, so these are limited bench results, not certified full orientation/temperature accuracy. A dashboard revision identifies applied settings, not production acceptance; see the complete calibration record. Later dated records below cover controlled gross movement and selected Node 4 power-cut/rollback checks; quantified threshold, physical write/brownout and endurance acceptance remain limited or open.
 
 The [November 26 post-calibration group check](docs/GROUP-CHECK-2026-11-26.md) verified all four reporting together with expected revisions, healthy sensor/storage/time flags and reciprocal three-peer discovery on channel 6. A subsequent operator-confirmed two-minute stillness baseline recorded 49 periodic samples and zero received movement events; this is a limited observation, not a false-alarm-rate certification. The [12:52 IST dashboard checkpoint](docs/images/dashboard-postcal-group-2026-11-26.png) shows **4 of 4 online**. The earlier [12:28 IST](docs/images/dashboard-calibration-four-revisions.png), [11:33 IST](docs/images/dashboard-calibration-three-nodes.png) and [10:49 IST](docs/images/dashboard-calibration-two-nodes.png) screenshots preserve previous stages. The later controlled movement and fault-check records below supersede this historical next-step checkpoint.
 
 ## Connected node and wiring
 
-The [Node 4 fault-recovery checks](docs/FAULT-RECOVERY-CHECKS-2026-11-27.md) passed health-timeout rollback and synced incomplete-temporary-file/software-reset recovery. Persisted INVALID and ABORTED states selected the original confirmed production slot. Both protected thirty-record sets survived exactly; the final journal scan found 256 valid/zero invalid records, and the synthetic incomplete record never entered the committed log or Atlas. Both application slots were restored/verified against production, saved settings/calibration survived, and all four nodes resumed healthy reporting. Node 4 reached zero pending on USB; subsequent live cloud/dashboard checkpoints had 0–1 in-flight records per node. Measured brownout, physical interruption during flash programming, per-node replication and endurance remain open. No test image was published to the fleet. See the linked evidence for scope, USB failures and final checkpoint.
+The [Node 4 fault-recovery checks](docs/FAULT-RECOVERY-CHECKS-2026-11-27.md) passed health-timeout rollback and synced incomplete-temporary-file/software-reset recovery. Persisted INVALID and ABORTED states selected the original confirmed production slot. Both protected thirty-record sets survived exactly; the final journal scan found 256 valid/zero invalid records, and the synthetic incomplete record never entered the committed log or Atlas. Both application slots were restored/verified against production, saved settings/calibration survived, and all four nodes resumed healthy reporting. Node 4 reached zero pending on USB; subsequent live cloud/dashboard checkpoints had 0â€“1 in-flight records per node. Measured brownout, physical interruption during flash programming, per-node replication and endurance remain open. No test image was published to the fleet. See the linked evidence for scope, USB failures and final checkpoint.
 
 The [pending-data power-cut test on the repaired portal](docs/PENDING-POWER-REPEAT-2026-11-27.md) **passed for ten fixed committed records on Node 4**: all were absent from Atlas, survived verified USB removal with identical isolated local payload/hash comparisons, then each reached Atlas once unchanged. Journal validation found 256 valid/zero invalid; saved calibration/firmware remained intact and the backlog cleared. All four finished healthy/online with unchanged peer boots. [Final screenshot](docs/images/dashboard-pending-power-pass-2026-11-27.png) and raw evidence are archived. That test alone does not establish interrupted-write, brownout or rollback behavior; the later isolated fault checks above supply separate rollback/staged-file evidence. Other nodes' exact pending-record continuity and endurance remain separate work.
 
@@ -48,10 +50,10 @@ Post-calibration gross-motion detection and matching notification delivery are v
 | ADXL345 SCL | GPIO 22 |
 | ADXL345 VCC | 3V3 |
 | ADXL345 GND | GND |
-| Detected I²C address and identity | `0x53`, DEVID `0xE5` |
+| Detected IÂ²C address and identity | `0x53`, DEVID `0xE5` |
 | Test Wi-Fi SSID | `Sensor Testing` |
 | Commissioning sample interval | 10 seconds |
-| Sensor mode | Full-resolution ±16 g, 100 Hz ODR |
+| Sensor mode | Full-resolution Â±16 g, 100 Hz ODR |
 
 | Node ID | Station MAC | Commissioning record |
 | --- | --- | --- |
@@ -226,23 +228,23 @@ After merge to `main`, GitHub Actions publishes a commit-specific binary and swi
 
 ```text
 IOTProject/
-├── .github/workflows/
-│   ├── firmware-ci.yml           # Compile firmware for pull requests
-│   └── firmware-release.yml      # Publish fleet OTA on main
-├── firmware/
-│   ├── platformio.ini            # Pinned classic ESP32 build settings
-│   ├── src/main.cpp              # Provisioning, sampling, storage, retry, OTA
-│   └── data/.gitkeep              # Initial LittleFS directory
-├── dashboard/
-│   ├── app/page.tsx              # Dashboard and password sessions
-│   ├── app/layout.tsx            # HTML layout
-│   ├── app/v1/telemetry/route.ts  # Authenticated, deduplicated ingestion
-│   ├── lib/fleet.ts              # Schema, MongoDB client, secret comparison
-│   ├── .env.example              # Placeholder configuration
-│   └── package.json              # Next.js application dependencies
-├── docs/                         # Procedures and screenshots
-├── scripts/capture-docs.cjs       # Reproduce documentation screenshots
-└── README.md
+â”œâ”€â”€ .github/workflows/
+â”‚   â”œâ”€â”€ firmware-ci.yml           # Compile firmware for pull requests
+â”‚   â””â”€â”€ firmware-release.yml      # Publish fleet OTA on main
+â”œâ”€â”€ firmware/
+â”‚   â”œâ”€â”€ platformio.ini            # Pinned classic ESP32 build settings
+â”‚   â”œâ”€â”€ src/main.cpp              # Provisioning, sampling, storage, retry, OTA
+â”‚   â””â”€â”€ data/.gitkeep              # Initial LittleFS directory
+â”œâ”€â”€ dashboard/
+â”‚   â”œâ”€â”€ app/page.tsx              # Dashboard and password sessions
+â”‚   â”œâ”€â”€ app/layout.tsx            # HTML layout
+â”‚   â”œâ”€â”€ app/v1/telemetry/route.ts  # Authenticated, deduplicated ingestion
+â”‚   â”œâ”€â”€ lib/fleet.ts              # Schema, MongoDB client, secret comparison
+â”‚   â”œâ”€â”€ .env.example              # Placeholder configuration
+â”‚   â””â”€â”€ package.json              # Next.js application dependencies
+â”œâ”€â”€ docs/                         # Procedures and screenshots
+â”œâ”€â”€ scripts/capture-docs.cjs       # Reproduce documentation screenshots
+â””â”€â”€ README.md
 ```
 
 ## Persistence and limits

@@ -1,3 +1,6 @@
+extern "C" {
+#include <esp_mem.h>
+}
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include <DNSServer.h>
@@ -13,10 +16,15 @@
 #include <esp_now.h>
 #include <esp_wifi.h>
 #include <mbedtls/md.h>
+#include <mbedtls/platform.h>
+#include <mbedtls/platform_util.h>
+#include <mbedtls/ssl_internal.h>
 #include <memory>
 #include <atomic>
 #include <algorithm>
 #include <vector>
+#include <array>
+#include <esp_heap_caps.h>
 #include <esp_crt_bundle.h>
 #include <esp_http_client.h>
 #include <esp_task_wdt.h>
@@ -57,6 +65,63 @@ SemaphoreHandle_t filesystemMutex, handshakeMutex;
 esp_http_client_handle_t cloudClient = nullptr;
 String cloudDate;
 TaskHandle_t networkTaskHandle, heartbeatTaskHandle;
+std::atomic<uint32_t> allocationFailures{0}, lastAllocationBytes{0}, lastAllocationCaps{0};
+std::atomic<int> lastCloudEspError{ESP_OK}, lastCloudSocketError{0};
+
+// The pinned SDK needs two 16,717-byte TLS record buffers. General free heap
+// cannot guarantee two contiguous blocks after portal/filesystem activity.
+// Reserve only these two large buffers; all smaller TLS allocations retain the
+// SDK allocator. Cloud and OTA are serialized and never own sessions together.
+static_assert(MBEDTLS_SSL_IN_BUFFER_LEN == 16717 && MBEDTLS_SSL_OUT_BUFFER_LEN == 16717,
+              "Review the TLS record reserve when changing the pinned SDK");
+constexpr size_t TlsRecordBytes = MBEDTLS_SSL_IN_BUFFER_LEN;
+alignas(4) uint8_t tlsRecordBuffers[2][(TlsRecordBytes + 3) & ~size_t(3)];
+bool tlsRecordUsed[2] = {false, false};
+portMUX_TYPE tlsRecordMux = portMUX_INITIALIZER_UNLOCKED;
+std::atomic<uint32_t> tlsRecordUses{0}, tlsRecordMisses{0}, tlsRecordsInUse{0};
+
+void *tlsCalloc(size_t count, size_t size) {
+  if (count && size > SIZE_MAX / count) return nullptr;
+  size_t bytes = count * size;
+  if (bytes != TlsRecordBytes) return esp_mbedtls_mem_calloc(count, size);
+  void *buffer = nullptr;
+  portENTER_CRITICAL(&tlsRecordMux);
+  for (size_t i = 0; i < 2; ++i) {
+    if (!tlsRecordUsed[i]) {
+      tlsRecordUsed[i] = true;
+      buffer = tlsRecordBuffers[i];
+      ++tlsRecordUses;
+      ++tlsRecordsInUse;
+      break;
+    }
+  }
+  if (!buffer) ++tlsRecordMisses;
+  portEXIT_CRITICAL(&tlsRecordMux);
+  if (buffer) memset(buffer, 0, bytes); // calloc semantics, outside critical section.
+  return buffer;
+}
+
+void tlsFree(void *pointer) {
+  for (size_t i = 0; i < 2; ++i) {
+    if (pointer == tlsRecordBuffers[i]) {
+      // Do not publish the slot as free until its previous contents are wiped.
+      mbedtls_platform_zeroize(pointer, TlsRecordBytes);
+      portENTER_CRITICAL(&tlsRecordMux);
+      tlsRecordUsed[i] = false;
+      --tlsRecordsInUse;
+      portEXIT_CRITICAL(&tlsRecordMux);
+      return;
+    }
+  }
+  esp_mbedtls_mem_free(pointer);
+}
+
+// The allocator hook must not allocate or log (either could recurse).
+void allocationFailed(size_t bytes, uint32_t caps, const char *) {
+  lastAllocationBytes = bytes;
+  lastAllocationCaps = caps;
+  ++allocationFailures;
+}
 class FilesystemLock {
 public:
   FilesystemLock() { xSemaphoreTakeRecursive(filesystemMutex, portMAX_DELAY); }
@@ -66,8 +131,11 @@ public:
 class TransportBudget {
 public:
   bool acquired;
-  TransportBudget() : acquired(xSemaphoreTake(handshakeMutex, pdMS_TO_TICKS(15000)) == pdTRUE) {
-    if (acquired && cloudClient) esp_http_client_close(cloudClient);
+  explicit TransportBudget(bool releaseCloud = true) : acquired(xSemaphoreTake(handshakeMutex, pdMS_TO_TICKS(15000)) == pdTRUE) {
+    if (acquired && releaseCloud && cloudClient) {
+      esp_http_client_cleanup(cloudClient);
+      cloudClient = nullptr;
+    }
   }
   ~TransportBudget() { if (acquired) xSemaphoreGive(handshakeMutex); }
 };
@@ -432,10 +500,18 @@ int postToCloud(const String &path, const String &body) {
   esp_http_client_set_post_field(client, body.c_str(), body.length());
   esp_task_wdt_reset();
   uint32_t started = millis();
+  const uint32_t memoryCaps = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
+  size_t freeBefore = heap_caps_get_free_size(memoryCaps);
+  size_t largestBefore = heap_caps_get_largest_free_block(memoryCaps);
   auto result = esp_http_client_perform(client);
+  lastCloudEspError = result;
+  lastCloudSocketError = result == ESP_OK ? 0 : esp_http_client_get_errno(client);
   int status = result == ESP_OK ? esp_http_client_get_status_code(client) : -1;
   esp_http_client_set_post_field(client, "", 0);
   if (result != ESP_OK) {
+    Serial.printf("Cloud transport error: esp=%s socket=%d free8=%u largest8=%u allocationsFailed=%u lastAllocation=%u caps=%u\n",
+      esp_err_to_name(result), lastCloudSocketError.load(), static_cast<unsigned>(freeBefore),
+      static_cast<unsigned>(largestBefore), allocationFailures.load(), lastAllocationBytes.load(), lastAllocationCaps.load());
     esp_http_client_cleanup(client);
     cloudClient = nullptr;
   } else if (otaActive) esp_http_client_close(client);
@@ -471,22 +547,22 @@ button{padding:.6rem 1rem}a{display:inline-block;margin-right:1rem}
 <label>OTA manifest URL<input name="ota" placeholder="https://github.com/.../manifest.json"></label>
 <label>Sensitivity<input name="sensitivity" type="number" step="any" min=".01" max="100" required></label>
 <label>Touch threshold<input name="touch" type="number" min="1" max="65535" required></label>
-<label>Movement threshold (m/s²)<input name="motionThreshold" type="number" step=".1" min=".2" max="100"></label>
+<label>Movement threshold (m/sÃ‚Â²)<input name="motionThreshold" type="number" step=".1" min=".2" max="100"></label>
 <label>Sample interval (seconds)<input name="interval" type="number" min="10" max="86400" required></label>
 <p>Leave passwords blank to keep the saved values.</p><button>Save and restart</button></form>
 <h2>Sensor calibration</h2><p id="calibrationState"></p>
-<p>Use coefficients measured for this Node ID only. Correction is (raw − bias) × scale. Saving network settings keeps calibration.</p>
+<p>Use coefficients measured for this Node ID only. Correction is (raw Ã¢Ë†â€™ bias) Ãƒâ€” scale. Saving network settings keeps calibration.</p>
 <form id="calibrationForm">
 <label>Calibration revision<input name="revision" maxlength="32" pattern="[A-Za-z0-9_-]+" required></label>
-<label>X bias (m/s²)<input name="biasX" type="number" step="any" min="-5" max="5" required></label>
-<label>Y bias (m/s²)<input name="biasY" type="number" step="any" min="-5" max="5" required></label>
-<label>Z bias (m/s²)<input name="biasZ" type="number" step="any" min="-5" max="5" required></label>
+<label>X bias (m/sÃ‚Â²)<input name="biasX" type="number" step="any" min="-5" max="5" required></label>
+<label>Y bias (m/sÃ‚Â²)<input name="biasY" type="number" step="any" min="-5" max="5" required></label>
+<label>Z bias (m/sÃ‚Â²)<input name="biasZ" type="number" step="any" min="-5" max="5" required></label>
 <label>X scale<input name="scaleX" type="number" step="any" min=".5" max="1.5" required></label>
 <label>Y scale<input name="scaleY" type="number" step="any" min=".5" max="1.5" required></label>
 <label>Z scale<input name="scaleZ" type="number" step="any" min=".5" max="1.5" required></label>
 <button>Save calibration and restart</button><p id="calibrationReply"></p></form>
 <p><a href="/log">Download local log</a></p>
-<h2>Device status and logs</h2><p id="state">Loading…</p><pre id="logs" style="white-space:pre-wrap"></pre>
+<h2>Device status and logs</h2><p id="state">LoadingÃ¢â‚¬Â¦</p><pre id="logs" style="white-space:pre-wrap"></pre>
 <script>
 let loadedSettings;
 async function loadSettings(){const s=await fetch('/settings').then(r=>r.json());
@@ -511,8 +587,8 @@ async function refreshLogs(){
     const s=await fetch('/status').then(r=>r.json());
     document.querySelector('#state').textContent=s.nodeId+' | '+s.connection+' | '+s.timeIst+' | '+s.pending+' pending records';
     const records=await fetch('/logs').then(r=>r.json());
-    document.querySelector('#logs').textContent=records.map(r=>(r.sampledAt?new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'medium'}).format(new Date(r.sampledAt*1000)):'Time pending')+' | '+(r.kind||'sample')+' | '+Number(r.value).toFixed(3)+' m/s²').join('\n')||'No committed records yet.';
-  }catch(e){document.querySelector('#state').textContent='Reconnecting to device…';}
+    document.querySelector('#logs').textContent=records.map(r=>(r.sampledAt?new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'medium'}).format(new Date(r.sampledAt*1000)):'Time pending')+' | '+(r.kind||'sample')+' | '+Number(r.value).toFixed(3)+' m/sÃ‚Â²').join('\n')||'No committed records yet.';
+  }catch(e){document.querySelector('#state').textContent='Reconnecting to deviceÃ¢â‚¬Â¦';}
   finally{setTimeout(refreshLogs,3000);}
 }
 loadSettings().catch(()=>{document.querySelector('#node').textContent='Reload this page to retry loading settings.';}).finally(refreshLogs);
@@ -555,7 +631,7 @@ void saveSettings() {
     return;
   }
   if (!(motionThreshold >= .2f && motionThreshold <= 100.0f)) {
-    portal.send(400, "text/plain", "Movement threshold must be between 0.2 and 100 m/s².");
+    portal.send(400, "text/plain", "Movement threshold must be between 0.2 and 100 m/sÃ‚Â².");
     return;
   }
   JsonDocument updated;
@@ -859,6 +935,16 @@ void serviceSerial() {
       status["logRecords"] = storageReady ? scanLog().count : 0;
       status["stackFreeBytes"] = uxTaskGetStackHighWaterMark(nullptr);
       status["freeHeap"] = ESP.getFreeHeap();
+      status["freeInternal8bit"] = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+      status["largestInternal8bit"] = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+      status["allocationFailures"] = allocationFailures.load();
+      status["lastAllocationBytes"] = lastAllocationBytes.load();
+      status["lastAllocationCaps"] = lastAllocationCaps.load();
+      status["lastCloudEspError"] = lastCloudEspError.load();
+      status["lastCloudSocketError"] = lastCloudSocketError.load();
+      status["tlsRecordUses"] = tlsRecordUses.load();
+      status["tlsRecordMisses"] = tlsRecordMisses.load();
+      status["tlsRecordsInUse"] = tlsRecordsInUse.load();
       status["pendingVerification"] = pendingVerification.load();
       status["ledOn"] = digitalRead(StatusLed) == HIGH;
       status["timeIst"] = timeInIst(time(nullptr));
@@ -1028,6 +1114,10 @@ void sendHeartbeat() {
 
 void exportLog() {
   if (!storageReady) { portal.send(503, "text/plain", "Local log unavailable"); return; }
+  if (otaActive) { portal.send(503, "text/plain", "Firmware update in progress. Retry shortly."); return; }
+  // Serialize export with handshakes, but preserve the reusable cloud session.
+  TransportBudget budget(false);
+  if (!budget.acquired) { portal.send(503); return; }
   size_t count = 0, totalBytes = 0;
   {
     FilesystemLock lock;
@@ -1067,6 +1157,54 @@ void exportLog() {
   }
   if (!complete || sent != totalBytes) peer.stop();
   Serial.printf("Log export %s: %u/%u bytes in %lu ms\n", complete && sent == totalBytes ? "complete" : "canceled", sent, totalBytes, millis() - started);
+}
+
+void sendRecentLogs() {
+  if (otaActive) { portal.send(503, "text/plain", "Firmware update in progress. Retry shortly."); return; }
+  TransportBudget budget(false);
+  if (!budget.acquired) { portal.send(503); return; }
+  // Main loop owns index insertion/removal; workers can only rename a path.
+  // A fixed index snapshot and one record replace the old 32 KiB JSON buffer.
+  std::array<size_t, LogLimit> paths{};
+  std::array<size_t, 30> sizes{};
+  size_t count = 0, bytes = 2;
+  if (storageReady) {
+    FilesystemLock lock;
+    if (logPaths.size() > paths.size()) { portal.send(503); return; }
+    for (size_t i = 0; i < logPaths.size(); ++i) paths[i] = i;
+    std::sort(paths.begin(), paths.begin() + logPaths.size(), [](size_t a, size_t b) {
+      return recordSequence(logPaths[a]) > recordSequence(logPaths[b]);
+    });
+    count = std::min(logPaths.size(), sizes.size());
+    for (size_t i = 0; i < count; ++i) {
+      sizes[i] = logSizes[paths[i]];
+      bytes += sizes[i] + (i ? 1 : 0);
+    }
+  }
+  portal.sendHeader("Cache-Control", "no-store");
+  portal.setContentLength(bytes);
+  portal.send(200, "application/json", "");
+  WiFiClient peer = portal.client();
+  auto write = [&](const char *data, size_t length) {
+    return peer.connected() && peer.write(reinterpret_cast<const uint8_t *>(data), length) == length;
+  };
+  bool complete = write("[", 1);
+  for (size_t i = 0; i < count && complete; ++i) {
+    String line;
+    {
+      FilesystemLock lock;
+      File file = LittleFS.open(logPaths[paths[i]]);
+      line = readCommittedRecord(file);
+    }
+    JsonDocument record;
+    // Abort a truncated/corrupt response instead of returning partial JSON as success.
+    complete = line.length() == sizes[i] && line.length() && !deserializeJson(record, line);
+    if (complete && i) complete = write(",", 1);
+    if (complete) complete = write(line.c_str(), line.length());
+    esp_task_wdt_reset();
+    vTaskDelay(pdMS_TO_TICKS(1));
+  }
+  if (!complete || !write("]", 1)) peer.stop();
 }
 
 void startPortal(bool automatic, bool startup) {
@@ -1302,6 +1440,8 @@ bool checkOta() {
 }
 
 void setup() {
+  heap_caps_register_failed_alloc_callback(allocationFailed);
+  mbedtls_platform_set_calloc_free(tlsCalloc, tlsFree);
   Serial.setRxBufferSize(4096);
   Serial.begin(115200);
   filesystemMutex = xSemaphoreCreateRecursiveMutex();
@@ -1405,34 +1545,7 @@ void setup() {
   });
   portal.on("/logs", HTTP_GET, [] {
     if (portal.client().localIP() != WiFi.softAPIP()) { portal.send(403); return; }
-    if (otaActive) { portal.send(503, "text/plain", "Firmware update in progress. Retry shortly."); return; }
-    TransportBudget budget;
-    if (!budget.acquired) { portal.send(503); return; }
-    // Keep only one parsed record in RAM, leaving room for cloud TLS.
-    String body;
-    if (!body.reserve(32768)) { portal.send(503, "text/plain", "Retry when memory is available."); return; }
-    body = "[";
-    bool first = true;
-    if (storageReady) {
-      FilesystemLock lock;
-      std::vector<size_t> paths;
-      for (size_t i = 0; i < logPaths.size(); ++i) paths.push_back(i);
-      std::sort(paths.begin(), paths.end(), [](size_t a, size_t b) { return recordSequence(logPaths[a]) > recordSequence(logPaths[b]); });
-      for (size_t i = 0; i < paths.size() && i < 30; ++i) {
-        File file = LittleFS.open(logPaths[paths[i]]);
-        JsonDocument record;
-        String line = readCommittedRecord(file);
-        if (line.length() && !deserializeJson(record, line)) {
-          if (!first) body += ',';
-          body += line;
-          first = false;
-        }
-        esp_task_wdt_reset();
-      }
-    }
-    body += ']';
-    portal.sendHeader("Cache-Control", "no-store");
-    portal.send(200, "application/json", body);
+    sendRecentLogs();
   });
   portal.onNotFound([] {
     if (portal.client().localIP() != WiFi.softAPIP()) { portal.send(403); return; }

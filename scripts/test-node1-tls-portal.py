@@ -7,11 +7,15 @@ Run only on the isolated Node 1 canary, with the other nodes left unchanged.
 """
 import argparse
 import hashlib
+import http.client
 import json
 from pathlib import Path
 import re
 import subprocess
 import threading
+import traceback
+import uuid
+from node1_harness_support import wifi_fields, json_frames, restore_wifi
 import time
 import urllib.error
 import urllib.request
@@ -25,10 +29,11 @@ p.add_argument('--credentials', required=True)
 p.add_argument('--version', required=True)
 p.add_argument('--baseline', required=True, help='Pre-install capture directory')
 p.add_argument('--output', required=True)
+p.add_argument('--fresh-baseline', action='store_true', help='Capture new acknowledged IDs; retain provided calibration reference')
 p.add_argument('--cycles', type=int, default=20)
 a = p.parse_args()
 if not 4 <= a.cycles <= 60:
-    p.error('Use 4–60 cycles')
+    p.error('Use 4ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“60 cycles')
 node = 'esp32-d01de2f4e9d4'
 key = json.loads(Path(a.credentials).read_text(encoding='utf-8'))
 assert key['ssid'] == 'ESP32-Setup-' + node[6:]
@@ -41,30 +46,35 @@ out.mkdir(parents=True, exist_ok=False)
 e = {'nodeId': node, 'version': a.version, 'startedEpoch': time.time(),
      'states': [], 'messages': [], 'diagnostics': [], 'requests': [], 'exports': []}
 stop = threading.Event()
+diagnostic_pending = threading.Event()
 errors = []
 write_lock = threading.Lock()
 port = serial.Serial(port=None, baudrate=115200, timeout=.1)
 port.port, port.dtr, port.rts = a.port, False, False
-profile_name = 'CodexNode1TlsAcceptance'
+profile_name = 'CodexNode1TlsAcceptance-' + uuid.uuid4().hex[:8]
 profile_file = out / 'private-profile.xml'
 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
 def net(*args):
-    return subprocess.run(['netsh', 'wlan', *args], capture_output=True, text=True, timeout=20)
+    reply = subprocess.run(['netsh', 'wlan', *args], capture_output=True, text=True, timeout=20)
+    if args[0] != 'show':
+        e.setdefault('networkCommands', []).append({'operation': args[0], 'returncode': reply.returncode,
+                                                   'message': reply.stdout.strip()})
+    return reply
 
 
 def wifi():
-    body = net('show', 'interfaces').stdout
-    def value(name):
-        m = re.search(r'^\s*' + name + r'\s*:\s*(.+)$', body, re.M)
-        return m[1].strip() if m else ''
-    return value('SSID'), value('Profile')
+    fields = wifi_fields(net('show', 'interfaces').stdout)
+    return fields['ssid'], fields['profile']
 
 
-original_ssid, original_profile = wifi()
+original_network = wifi_fields(net('show', 'interfaces').stdout)
+original_ssid, original_profile = original_network['ssid'], original_network['profile']
 assert original_ssid and original_profile
 e['originalWifiSSID'] = original_ssid
+e['originalWifiProfile'] = original_profile
+e['temporaryProfileName'] = profile_name
 
 
 def command(value):
@@ -78,7 +88,7 @@ def collect():
     next_status = 0
     try:
         while not stop.is_set():
-            if time.monotonic() >= next_status:
+            if not diagnostic_pending.is_set() and time.monotonic() >= next_status:
                 command('status')
                 next_status = time.monotonic() + 5
             buf.extend(port.read(min(port.in_waiting or 1, 16384)))
@@ -90,19 +100,18 @@ def collect():
                 line = raw.decode(errors='replace').strip()
                 if ' password ' in line:
                     continue
-                try:
-                    obj = json.loads(line)
-                except ValueError:
-                    if any(x in line for x in ('OTA ', 'Cloud transport error:', 'esp-tls', 'HTTP ', 'HTTP_CLIENT', 'Node esp32-')):
+                objects = list(json_frames(line))
+                if not objects:
+                    if any(x in line for x in ('OTA ', 'Cloud transport error:', 'esp-tls', 'HTTP ', 'HTTP_CLIENT', 'Node esp32-', 'storage-check')):
                         if len(line) < 700:
                             e['messages'].append({'hostEpoch': time.time(), 'text': line})
                     if line.startswith('Node esp32-'):
                         raise RuntimeError('Unexpected reboot during acceptance')
                     continue
-                if isinstance(obj, dict) and 'nodeId' in obj:
+                for obj in objects:
                     assert obj['nodeId'] == node, 'Wrong USB node'
                     if obj.get('diagnostic') == 'storage-check':
-                        e['diagnostics'].append(obj)
+                        e['diagnostics'].append(dict(obj, hostEpoch=time.time()))
                     elif 'version' in obj:
                         e['states'].append({'hostEpoch': time.time(), 'status': obj})
                         assert obj['version'] == a.version, 'Wrong canary version'
@@ -110,6 +119,17 @@ def collect():
                         assert obj['allocationFailures'] == 0, 'Allocation failure observed'
                         assert obj.get('tlsRecordMisses', 0) == 0, 'TLS record reserve exhausted'
                         assert obj.get('tlsRecordsInUse', 0) <= 2, 'TLS record accounting invalid'
+                        if a.version == 'node1-harness-canary-v9':
+                            assert obj['wifiInitBounded'] and obj['wifiPowerSave'] == 0 and obj['portalBacklog'] == 1, 'Bounded radio/server configuration required'
+                        if a.version == 'node1-harness-canary-v8':
+                            assert obj['wifiInitBounded'] and obj['wifiPowerSave'] == 0, 'Bounded awake radio configuration required'
+                        if a.version == 'node1-harness-canary-v6':
+                            assert obj['apProtocol'] == 3, 'Setup AP must use the tested b/g protocol mask'
+                        if a.version == 'node1-harness-canary-v7':
+                            assert obj['wifiPowerSave'] == 0, 'Continuous radio must remain awake'
+                        for metric in ('stackFreeBytes', 'uploadStackFreeBytes', 'heartbeatStackFreeBytes'):
+                            if metric in obj:
+                                assert obj[metric] >= 2048, 'Insufficient stack margin: ' + metric
     except BaseException as error:
         errors.append(str(error))
         stop.set()
@@ -136,10 +156,20 @@ def get(path, allow_retry=True):
             if not allow_retry or error.code != 503 or attempt == 7:
                 raise
             time.sleep(3)  # OTA/transport mutex exclusion is an expected 503.
-        except (urllib.error.URLError, ConnectionResetError) as error:
-            e['requests'].append({'path': path, 'hostEpoch': started, 'transportError': str(error)})
+        except (urllib.error.URLError, ConnectionResetError, http.client.IncompleteRead, TimeoutError) as error:
+            observed_wifi = wifi_fields(net('show', 'interfaces').stdout)
+            e['requests'].append({'path': path, 'hostEpoch': started, 'transportError': str(error),
+                                  'wifi': observed_wifi})
             if not allow_retry or attempt == 7:
                 raise
+            if observed_wifi['ssid'] != key['ssid'] or observed_wifi['state'].lower() != 'connected':
+                assert e['states'][-1]['status']['portalActive'], 'Setup window closed; restart acceptance with a fresh window'
+                reply = net('connect', 'name=' + profile_name, 'ssid=' + key['ssid'])
+                e.setdefault('apReconnects', []).append({'hostEpoch': time.time(), 'returncode': reply.returncode})
+                until = time.monotonic() + 25
+                while wifi()[0] != key['ssid'] and time.monotonic() < until:
+                    healthy_reader()
+                    time.sleep(1)
             time.sleep(2)  # Association can precede Windows DHCP/route readiness.
     raise RuntimeError('HTTP retries exhausted')
 
@@ -165,6 +195,7 @@ def export(label):
 
 
 reader = None
+failure = None
 try:
     port.open()
     port.reset_input_buffer()
@@ -178,12 +209,17 @@ try:
     first = e['states'][-1]['status']
     assert first['portalActive'] and not first['pendingVerification'] and first['wifiConnected']
     name, password = escape(key['ssid']), escape(key['password'])
-    profile_file.write_text('<?xml version="1.0"?><WLANProfile xmlns="http://www.microsoft.com/networking/WLAN/profile/v1"><name>' + profile_name + '</name><SSIDConfig><SSID><name>' + name + '</name></SSID></SSIDConfig><connectionType>ESS</connectionType><connectionMode>manual</connectionMode><MSM><security><authEncryption><authentication>WPA2PSK</authentication><encryption>AES</encryption><useOneX>false</useOneX></authEncryption><sharedKey><keyType>passPhrase</keyType><protected>false</protected><keyMaterial>' + password + '</keyMaterial></sharedKey></security></MSM></WLANProfile>', encoding='utf-8')
+    profile_file.write_text('<?xml version="1.0"?><WLANProfile xmlns="http://www.microsoft.com/networking/WLAN/profile/v1"><name>' + profile_name + '</name><SSIDConfig><SSID><name>' + name + '</name></SSID></SSIDConfig><connectionType>ESS</connectionType><connectionMode>auto</connectionMode><MSM><security><authEncryption><authentication>WPA2PSK</authentication><encryption>AES</encryption><useOneX>false</useOneX></authEncryption><sharedKey><keyType>passPhrase</keyType><protected>false</protected><keyMaterial>' + password + '</keyMaterial></sharedKey></security></MSM></WLANProfile>', encoding='utf-8')
     assert net('add', 'profile', 'filename=' + str(profile_file.resolve()), 'user=current').returncode == 0
-    assert net('connect', 'name=' + profile_name, 'ssid=' + key['ssid']).returncode == 0
+    assert net('set', 'profileorder', 'name=' + profile_name, 'interface=' + original_network['interface'], 'priority=1').returncode == 0
+    net('connect', 'name=' + profile_name, 'ssid=' + key['ssid'])
     end = time.monotonic() + 25
+    next_connect = time.monotonic() + 8
     while wifi()[0] != key['ssid'] and time.monotonic() < end:
         healthy_reader()
+        if time.monotonic() >= next_connect:
+            net('connect', 'name=' + profile_name, 'ssid=' + key['ssid'])
+            next_connect = time.monotonic() + 8
         time.sleep(1)
     assert wifi()[0] == key['ssid'], 'Setup AP join failed'
     assert b'Wi-Fi' in get('/')
@@ -191,6 +227,30 @@ try:
     settings.pop('token', None)
     e['settings'] = settings
     assert settings['node'] == node and settings['version'] == a.version
+    if a.fresh_baseline:
+        deadline = time.monotonic() + 90
+        while json.loads(get('/status'))['pending'] != 0:
+            assert time.monotonic() < deadline, 'Fresh baseline requires zero pending'
+            time.sleep(2)
+        recent = json.loads(get('/logs'))
+        raw_baseline = get('/log')
+        hashes = {}
+        for line in raw_baseline.splitlines():
+            row = json.loads(line)
+            assert row['nodeId'] == node and row['eventId'] not in hashes
+            hashes[row['eventId']] = hashlib.sha256(line).hexdigest()
+        tracked = [row['eventId'] for row in recent]
+        assert len(hashes) == 256 and len(tracked) == len(set(tracked)) == 30
+        assert all(key in hashes for key in tracked)
+        baseline = dict(baseline, recordHashes=hashes, recentIdsNewestFirst=tracked,
+                        exportSha256=hashlib.sha256(raw_baseline).hexdigest(),
+                        exportBytes=len(raw_baseline), exportEpoch=time.time(), recordCount=len(hashes),
+                        result='BASELINE CAPTURED: final cleanup recorded in evidence.json',
+                        captureStartedEpoch=time.time(), baselineKind='fresh capture')
+        baseline.pop('originalNetworkRestored', None)
+        (out / 'baseline.ndjson').write_bytes(raw_baseline)
+        (out / 'baseline.json').write_text(json.dumps(baseline, indent=2), encoding='utf-8')
+        e['freshBaselineCaptured'] = True
     export('before-stress')
     for i in range(a.cycles):
         if i in (0, a.cycles // 2):
@@ -203,16 +263,31 @@ try:
         print(json.dumps({'cycle': i + 1, 'recent': len(rows), 'pending': state['pending']}), flush=True)
         time.sleep(3)
     # A client abort must not break subsequent requests or committed storage.
-    with opener.open('http://192.168.4.1/logs', timeout=45) as response:
-        response.read(128)
-    e['clientAbortExercised'] = True
+    for attempt in range(8):
+        healthy_reader()
+        try:
+            with opener.open('http://192.168.4.1/logs', timeout=45) as response:
+                assert int(response.headers['Content-Length']) > 128
+                assert len(response.read(128)) == 128
+            e['clientAbortExercised'] = True
+            break
+        except (urllib.error.URLError, ConnectionResetError, http.client.IncompleteRead, TimeoutError) as error:
+            e.setdefault('abortSetupRetries', []).append({'hostEpoch': time.time(), 'error': str(error)})
+            if attempt == 7:
+                raise
+            get('/status')  # Recover/verify the AP route before retrying setup.
+            time.sleep(2)
     assert len(json.loads(get('/logs'))) == 30
     export('after-stress')
+    diagnostic_pending.set()
+    time.sleep(5)  # Let any already-issued status reply finish first.
+    diagnostic_start = time.time()
     command('storage-check')
-    end = time.monotonic() + 55
-    while not e['diagnostics'] and time.monotonic() < end:
+    end = time.monotonic() + 90
+    while not any(x['hostEpoch'] >= diagnostic_start for x in e['diagnostics']) and time.monotonic() < end:
         healthy_reader()
         time.sleep(.25)
+    diagnostic_pending.clear()
     assert e['diagnostics'] and e['diagnostics'][-1]['records'] == e['diagnostics'][-1]['valid'] == 256
     assert e['diagnostics'][-1]['invalid'] == 0
     healthy_reader()
@@ -221,21 +296,33 @@ try:
     assert not any('0x7F00' in x['text'] for x in e['messages'])
     e['result'] = 'PASS: streaming portal/OTA manifest TLS/client abort, exact tracked records and valid journal; zero observed allocation failures'
 except BaseException as error:
-    e['result'] = 'INCOMPLETE OR FAIL: ' + str(error)
-    raise
+    e['result'] = 'INCOMPLETE OR FAIL: ' + type(error).__name__ + ': ' + str(error)
+    e['failureLine'] = traceback.extract_tb(error.__traceback__)[-1].lineno
+    failure = error
 finally:
     stop.set()
     if reader:
         reader.join(3)
+    e['serialReaderStopped'] = reader is None or not reader.is_alive()
     if port.is_open:
         port.close()
-    net('connect', 'name=' + original_profile, 'ssid=' + original_ssid)
-    end = time.monotonic() + 30
-    while wifi()[0] != original_ssid and time.monotonic() < end:
-        time.sleep(1)
-    e['originalNetworkRestored'] = wifi()[0] == original_ssid
-    net('delete', 'profile', 'name=' + profile_name)
+    try:
+        restored, attempts = restore_wifi(net, original_network)
+        e['originalNetworkRestored'], e['restoreAttempts'] = restored, attempts
+        deleted = net('delete', 'profile', 'name=' + profile_name)
+        e['temporaryProfileRemoved'] = (deleted.returncode == 0 and
+                                        profile_name not in net('show', 'profiles').stdout)
+    except Exception as cleanup_error:
+        e['cleanupError'] = str(cleanup_error)
+        e['originalNetworkRestored'] = False
     profile_file.unlink(missing_ok=True)
+    if (not e.get('originalNetworkRestored') or not e.get('temporaryProfileRemoved') or
+            not e['serialReaderStopped'] or errors):
+        e['readerErrors'] = errors
+        e['result'] = 'INCOMPLETE OR FAIL: cleanup/serial gate did not pass; checks=' + e['result']
     e['completedEpoch'] = time.time()
     (out / 'evidence.json').write_text(json.dumps(e, indent=2), encoding='utf-8')
     print(e['result'] + '; original Wi-Fi restored=' + str(e['originalNetworkRestored']), flush=True)
+
+if failure is not None or not e['result'].startswith('PASS:'):
+    raise SystemExit(1)

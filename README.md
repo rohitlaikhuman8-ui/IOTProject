@@ -1,3 +1,5 @@
+**December 19 Node 1 acceptance:** [harness changes, repeated-test failures and current hold](docs/NODE1-HARNESS-ACCEPTANCE-2026-12-19.md). No other node or stable fleet manifest has been updated.
+
 **Node 1 TLS canary:** [repair, test results and operating procedure](docs/NODE1-TLS-MEMORY-FIX.md). Changes are isolated to Node 1; the stable fleet manifest and other nodes remain unchanged.
 
 # IOTProject â€” ESP32 fleet telemetry

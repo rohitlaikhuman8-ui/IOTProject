@@ -8,13 +8,17 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
 
 p = argparse.ArgumentParser(description=__doc__)
+p.add_argument('--version', default='node1-harness-canary-v9')
 p.add_argument('--output', required=True, help='NEW generated project under .build/')
 a = p.parse_args()
+if not re.fullmatch(r"[a-z0-9-]{1,48}", a.version):
+    p.error("Use a short lowercase candidate version")
 workspace = Path(__file__).resolve().parent.parent
 out = Path(a.output).resolve()
 if not out.is_relative_to(workspace / '.build'):
@@ -29,14 +33,14 @@ generated = source.replace(anchor, guard + anchor)
 out.mkdir(parents=True, exist_ok=False)
 (out / 'src').mkdir()
 (out / 'src/main.cpp').write_text(generated, encoding='utf-8', newline='\n')
-(out / 'src/release-version.h').write_text('#define FLEET_VERSION "node1-tls-memory-canary-v2"\n', encoding='utf-8', newline='\n')
+(out / 'src/release-version.h').write_text('#define FLEET_VERSION ' + json.dumps(a.version) + '\n', encoding='utf-8', newline='\n')
 (out / 'platformio.ini').write_text((workspace / 'firmware/platformio.ini').read_text(encoding='utf-8'), encoding='utf-8', newline='\n')
 env = os.environ.copy()
 env['PLATFORMIO_CORE_DIR'] = str(workspace / '.build/pio')
 subprocess.run([sys.executable, '-m', 'platformio', 'run', '-d', str(out)], cwd=workspace, env=env, check=True)
 data = (out / '.pio/build/esp32dev/firmware.bin').read_bytes()
-assert 0 < len(data) <= 0x140000 and b'node1-tls-memory-canary-v2' in data
-metadata = {'nodeId': 'esp32-d01de2f4e9d4', 'version': 'node1-tls-memory-canary-v2',
+assert 0 < len(data) <= 0x140000 and a.version.encode() in data
+metadata = {'nodeId': 'esp32-d01de2f4e9d4', 'version': a.version,
             'productionSourceSha256': hashlib.sha256(source.encode()).hexdigest(),
             'candidateSourceSha256': hashlib.sha256(generated.encode()).hexdigest(),
             'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(),

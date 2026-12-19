@@ -1,0 +1,15 @@
+{
+  "nodeId": "esp32-d01de2f4e9d4",
+  "resolvedFrames": [
+    "0x40084144: heap_caps_alloc_failed at /home/runner/work/esp32-arduino-lib-builder/esp32-arduino-lib-builder/esp-idf/components/heap/heap_caps.c:97",
+    "0x40084280: heap_caps_malloc at /home/runner/work/esp32-arduino-lib-builder/esp32-arduino-lib-builder/esp-idf/components/heap/heap_caps.c:202",
+    "0x40084299: heap_caps_malloc_default at /home/runner/work/esp32-arduino-lib-builder/esp32-arduino-lib-builder/esp-idf/components/heap/heap_caps.c:220",
+    "0x40094b90: _malloc_r at /home/runner/work/esp32-arduino-lib-builder/esp32-arduino-lib-builder/esp-idf/components/newlib/heap.c:45",
+    "0x4008a415: __smakebuf_r at /builds/idf/crosstool-NG/.build/HOST-x86_64-w64-mingw32/xtensa-esp32-elf/src/newlib/newlib/libc/stdio/makebuf.c:53",
+    "0x4008ad85: __srefill_r at /builds/idf/crosstool-NG/.build/HOST-x86_64-w64-mingw32/xtensa-esp32-elf/src/newlib/newlib/libc/stdio/refill.c:103",
+    "0x4017fbb5: _fread_r at /builds/idf/crosstool-NG/.build/HOST-x86_64-w64-mingw32/xtensa-esp32-elf/src/newlib/newlib/libc/stdio/fread.c:226",
+    "0x4017fc48: fread at /builds/idf/crosstool-NG/.build/HOST-x86_64-w64-mingw32/xtensa-esp32-elf/src/newlib/newlib/libc/stdio/fread.c:267",
+    "0x4017e8f6: VFSFileImpl::read(unsigned char*, unsigned int) at D:/IOT_project/.build/pio/packages/framework-arduinoespressif32/libraries/FS/src/vfs_api.cpp:408",
+    "0x400e5ae6: fs::File::read(unsigned char*, unsigned int) at D:/IOT_project/.build/pio/packages/framework-arduinoespressif32/libraries/FS/src/FS.cpp:82"
+  ]
+}

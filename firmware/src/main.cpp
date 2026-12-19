@@ -25,6 +25,7 @@ extern "C" {
 #include <vector>
 #include <array>
 #include <esp_heap_caps.h>
+#include <esp_debug_helpers.h>
 #include <esp_crt_bundle.h>
 #include <esp_http_client.h>
 #include <esp_task_wdt.h>
@@ -43,7 +44,7 @@ extern "C" {
 #define FLEET_ALLOW_OTA 1
 #endif
 
-SET_LOOP_TASK_STACK_SIZE(16384);
+SET_LOOP_TASK_STACK_SIZE(12288);
 
 extern const uint8_t caBundle[] asm("_binary_x509_crt_bundle_start");
 extern "C" esp_err_t esp_crt_bundle_attach(void *conf);
@@ -60,13 +61,34 @@ constexpr uint32_t PortalProbeWindow = 15000;
 constexpr int StatusLed = 2;
 constexpr uint32_t HeartbeatInterval = 5000;
 constexpr uint32_t CloudTimeout = 90000;
+// Measured peak usage: upload 4.4 KiB, heartbeat 3.9 KiB, main loop 5.1 KiB.
+// Preserve >5 KiB measured worker margin and return 16 KiB total to heap.
+constexpr uint32_t NetworkTaskStackBytes = 10240;
 
 SemaphoreHandle_t filesystemMutex, handshakeMutex;
 esp_http_client_handle_t cloudClient = nullptr;
 String cloudDate;
 TaskHandle_t networkTaskHandle, heartbeatTaskHandle;
+std::atomic<bool> wifiInitBounded{false};
+// Arduino's default 32 RX + 32 dynamic TX buffers can overcommit this node's
+// internal heap during simultaneous AP downloads and cloud TLS. Bound the
+// supported IDF init configuration without patching the installed framework.
+extern "C" esp_err_t __real_esp_wifi_init(const wifi_init_config_t *config);
+extern "C" esp_err_t __wrap_esp_wifi_init(const wifi_init_config_t *original) {
+  wifi_init_config_t config = *original;
+  config.static_rx_buf_num = 6;
+  config.dynamic_rx_buf_num = 8;
+  config.dynamic_tx_buf_num = 8;
+  config.static_tx_buf_num = config.tx_buf_type == 0 ? 8 : 0;
+  config.cache_tx_buf_num = 4;
+  config.rx_ba_win = 4;
+  esp_err_t result = __real_esp_wifi_init(&config);
+  wifiInitBounded = result == ESP_OK;
+  return result;
+}
 std::atomic<uint32_t> allocationFailures{0}, lastAllocationBytes{0}, lastAllocationCaps{0};
 std::atomic<int> lastCloudEspError{ESP_OK}, lastCloudSocketError{0};
+std::atomic<uint32_t> allocationTrace[10], allocationTraceCount{0};
 
 // The pinned SDK needs two 16,717-byte TLS record buffers. General free heap
 // cannot guarantee two contiguous blocks after portal/filesystem activity.
@@ -121,6 +143,16 @@ void allocationFailed(size_t bytes, uint32_t caps, const char *) {
   lastAllocationBytes = bytes;
   lastAllocationCaps = caps;
   ++allocationFailures;
+  // Fixed storage only: retain the caller chain for later UART diagnosis.
+  allocationTraceCount = 0;
+  if (!xPortInIsrContext()) {
+    esp_backtrace_frame_t frame = {};
+    esp_backtrace_get_start(&frame.pc, &frame.sp, &frame.next_pc);
+    uint32_t count = 0;
+    do { allocationTrace[count++] = frame.pc; }
+    while (count < 10 && frame.next_pc && esp_backtrace_get_next_frame(&frame));
+    allocationTraceCount = count;
+  }
 }
 class FilesystemLock {
 public:
@@ -165,7 +197,15 @@ public:
 };
 
 Preferences settings;
-WebServer portal(80);
+class FleetPortalServer : public WebServer {
+public:
+  FleetPortalServer() : WebServer(80) {
+    // One active request plus one waiting connection. The SDK default backlog
+    // of four can retain multiple TCP receive windows beside AP/cloud buffers.
+    _server = WiFiServer(80, 1);
+  }
+};
+FleetPortalServer portal;
 DNSServer dns;
 JsonDocument config;
 String nodeId;
@@ -820,6 +860,12 @@ void saveSample(const char *kind = "sample", float movementDelta = 0) {
   serializeJson(event, line);
   FILE *file = fopen("/littlefs/new.tmp", "w");
   if (!file) { Serial.println("Cannot open local log"); return; }
+  // A record is <=1 KiB; avoid newlib's implicit 4 KiB stdio allocation.
+  if (setvbuf(file, nullptr, _IONBF, 0) != 0) {
+    fclose(file);
+    Serial.println("Cannot configure local log buffer");
+    return;
+  }
   bool complete = fwrite(line.c_str(), 1, line.length(), file) == line.length() &&
     fflush(file) == 0 && fsync(fileno(file)) == 0;
   complete = fclose(file) == 0 && complete;
@@ -923,7 +969,13 @@ void serviceSerial() {
       status["wifiConnected"] = stationReady();
       status["wifiAssociated"] = (WiFi.getMode() & WIFI_MODE_STA) && WiFi.status() == WL_CONNECTED;
       status["wifiMode"] = static_cast<int>(WiFi.getMode());
+      status["wifiPowerSave"] = static_cast<int>(WiFi.getSleep());
+      status["wifiInitBounded"] = wifiInitBounded.load();
+      status["portalBacklog"] = 1;
       status["apClients"] = portalActive ? WiFi.softAPgetStationNum() : 0;
+      uint8_t apProtocol = 0;
+      if (portalActive) esp_wifi_get_protocol(WIFI_IF_AP, &apProtocol);
+      status["apProtocol"] = apProtocol;
       status["portalStationPaused"] = portalStationPaused;
       status["portalStationProbe"] = portalStationProbe;
       status["ssid"] = config["ssid"] | "";
@@ -934,12 +986,16 @@ void serviceSerial() {
       status["touchRaw"] = touchRead(TouchPin);
       status["logRecords"] = storageReady ? scanLog().count : 0;
       status["stackFreeBytes"] = uxTaskGetStackHighWaterMark(nullptr);
+      status["uploadStackFreeBytes"] = networkTaskHandle ? uxTaskGetStackHighWaterMark(networkTaskHandle) : 0;
+      status["heartbeatStackFreeBytes"] = heartbeatTaskHandle ? uxTaskGetStackHighWaterMark(heartbeatTaskHandle) : 0;
       status["freeHeap"] = ESP.getFreeHeap();
       status["freeInternal8bit"] = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
       status["largestInternal8bit"] = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
       status["allocationFailures"] = allocationFailures.load();
       status["lastAllocationBytes"] = lastAllocationBytes.load();
       status["lastAllocationCaps"] = lastAllocationCaps.load();
+      JsonArray trace = status["lastAllocationTrace"].to<JsonArray>();
+      for (uint32_t i = 0; i < allocationTraceCount.load(); ++i) trace.add(allocationTrace[i].load());
       status["lastCloudEspError"] = lastCloudEspError.load();
       status["lastCloudSocketError"] = lastCloudSocketError.load();
       status["tlsRecordUses"] = tlsRecordUses.load();
@@ -992,6 +1048,8 @@ void serviceSerial() {
 }
 
 String readCommittedRecord(File &file) {
+  // Must precede the first read. LittleFS already maintains its own cache.
+  if (!file || !file.setBufferSize(128)) return "";
   size_t length = file ? file.size() : 0;
   if (!length || length > 1024) return "";
   char bytes[1025];
@@ -1125,7 +1183,7 @@ void exportLog() {
     for (size_t size : logSizes) totalBytes += size + 1;
   }
   WiFiClient peer = portal.client();
-  peer.setNoDelay(true);
+  peer.setNoDelay(false); // Coalesce small records instead of generating ACK bursts.
   portal.sendHeader("Content-Disposition", "attachment; filename=esp32-log.ndjson");
   portal.setContentLength(totalBytes);
   portal.send(200, "application/x-ndjson", "");
@@ -1185,6 +1243,7 @@ void sendRecentLogs() {
   portal.setContentLength(bytes);
   portal.send(200, "application/json", "");
   WiFiClient peer = portal.client();
+  peer.setNoDelay(false);
   auto write = [&](const char *data, size_t length) {
     return peer.connected() && peer.write(reinterpret_cast<const uint8_t *>(data), length) == length;
   };
@@ -1480,6 +1539,8 @@ void setup() {
     state == ESP_OTA_IMG_PENDING_VERIFY;
   if (storageReady) nextSequence = scanLog().maxSequence + 1;
   else Serial.println("LittleFS unavailable; see first-flash instructions");
+  // Continuous telemetry and setup access prioritize radio responsiveness.
+  WiFi.setSleep(false);
   WiFi.persistent(false);
   // The loop owns bounded retries; background scans must not starve setup.
   WiFi.setAutoReconnect(false);
@@ -1581,7 +1642,7 @@ void setup() {
       }
       vTaskDelay(pdMS_TO_TICKS(50));
     }
-  }, "fleetUpload", 16384, nullptr, 1, &networkTaskHandle, 1);
+  }, "fleetUpload", NetworkTaskStackBytes, nullptr, 1, &networkTaskHandle, 1);
   xTaskCreatePinnedToCore([](void *) {
     esp_task_wdt_add(nullptr);
     for (;;) {
@@ -1589,7 +1650,7 @@ void setup() {
       if (!otaActive.load() && stationReady() && due(millis(), nextHeartbeat)) sendHeartbeat();
       vTaskDelay(pdMS_TO_TICKS(50));
     }
-  }, "fleetStatus", 16384, nullptr, 1, &heartbeatTaskHandle, 1);
+  }, "fleetStatus", NetworkTaskStackBytes, nullptr, 1, &heartbeatTaskHandle, 1);
   if (!networkTaskHandle || !heartbeatTaskHandle) { Serial.println("Network task initialization failed"); ESP.restart(); }
   auto timer = xTimerCreate("statusLED", pdMS_TO_TICKS(50), pdTRUE, nullptr, [](TimerHandle_t) {
     uint32_t phase = millis() % 2000;

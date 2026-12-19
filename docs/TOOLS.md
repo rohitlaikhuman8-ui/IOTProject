@@ -59,3 +59,6 @@ Use Espressif core 2.0.17, ArduinoJson 7.3.1, ESP32 Dev Module, and the correct 
 `firmware/platformio.ini` pins the board, framework, filesystem and ArduinoJson. `firmware/src/main.cpp` contains setup, acquisition, storage, LED, network tasks and OTA. `firmware/data/` is the initial filesystem directory.
 
 `dashboard/` is the Next.js root. `app/page.tsx` handles sign-in and renders the live client. `app/topology.tsx` polls the authenticated status API and renders topology, node status, notifications and telemetry. `lib/fleet.ts` holds schemas and MongoDB access. `lib/time.ts` formats IST.
+
+
+The Node1 memory-bound candidate requires the PlatformIO Wi-Fi-init linker wrapper. Arduino export now reports the required flags and blocks the default unconfigured sketch build. See [December19 acceptance/build limits](NODE1-HARNESS-ACCEPTANCE-2026-12-19.md).

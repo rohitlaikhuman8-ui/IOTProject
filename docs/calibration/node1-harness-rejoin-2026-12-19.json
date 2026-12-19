@@ -1,0 +1,255 @@
+{
+  "nodeId": "esp32-d01de2f4e9d4",
+  "version": "node1-tls-memory-canary-v2",
+  "startedEpoch": 1797693574.618448,
+  "states": [
+    {
+      "hostEpoch": 1797693574.8434331,
+      "status": {
+        "nodeId": "esp32-d01de2f4e9d4",
+        "version": "node1-tls-memory-canary-v2",
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-d01de2f4e9d4",
+          "revision": "n1-20261125-v1",
+          "bias": [
+            0.124301,
+            -0.196011,
+            -1.757719
+          ],
+          "scale": [
+            0.990319,
+            0.971404,
+            1.026839
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -42,
+        "ip": "10.101.116.128",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 97,
+        "logRecords": 256,
+        "stackFreeBytes": 11324,
+        "freeHeap": 76988,
+        "freeInternal8bit": 37824,
+        "largestInternal8bit": 18420,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 38,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": false,
+        "timeIst": "2026-12-19 20:49:34 IST",
+        "pendingRecords": 0,
+        "lastCloudAgeMs": 1770
+      }
+    },
+    {
+      "hostEpoch": 1797693608.6519606,
+      "status": {
+        "nodeId": "esp32-d01de2f4e9d4",
+        "version": "node1-tls-memory-canary-v2",
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-d01de2f4e9d4",
+          "revision": "n1-20261125-v1",
+          "bias": [
+            0.124301,
+            -0.196011,
+            -1.757719
+          ],
+          "scale": [
+            0.990319,
+            0.971404,
+            1.026839
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 1,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -37,
+        "ip": "10.101.116.128",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 95,
+        "logRecords": 256,
+        "stackFreeBytes": 11324,
+        "freeHeap": 58324,
+        "freeInternal8bit": 19160,
+        "largestInternal8bit": 8692,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 38,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": true,
+        "timeIst": "2026-12-19 20:50:08 IST",
+        "pendingRecords": 1,
+        "lastCloudAgeMs": 25999
+      }
+    }
+  ],
+  "messages": [
+    {
+      "hostEpoch": 1797693575.6497374,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 851 ms"
+    },
+    {
+      "hostEpoch": 1797693575.6497374,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797693582.57573,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 517 ms"
+    },
+    {
+      "hostEpoch": 1797693582.577733,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797693598.7078116,
+      "text": "Telemetry HTTP -1"
+    },
+    {
+      "hostEpoch": 1797693598.714573,
+      "text": "Upload deferred (HTTP -1)"
+    },
+    {
+      "hostEpoch": 1797693599.9501057,
+      "text": "Heartbeat HTTP -1"
+    },
+    {
+      "hostEpoch": 1797693618.5567868,
+      "text": "Cloud transport error: esp=ESP_ERR_HTTP_FETCH_HEADER socket=0 free8=19904 largest8=8692 allocationsFailed=2 lastAllocation=2308 caps=6144"
+    },
+    {
+      "hostEpoch": 1797693618.5652611,
+      "text": "Cloud request /v1/heartbeat: HTTP -1 in 10034 ms"
+    },
+    {
+      "hostEpoch": 1797693618.5652611,
+      "text": "Heartbeat HTTP -1"
+    },
+    {
+      "hostEpoch": 1797693621.513553,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 2945 ms"
+    },
+    {
+      "hostEpoch": 1797693621.513553,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797693633.6104138,
+      "text": "Heartbeat HTTP -1"
+    },
+    {
+      "hostEpoch": 1797693637.2407131,
+      "text": "Telemetry HTTP -1"
+    },
+    {
+      "hostEpoch": 1797693637.2417042,
+      "text": "Upload deferred (HTTP -1)"
+    }
+  ],
+  "diagnostics": [],
+  "requests": [
+    {
+      "path": "/",
+      "hostEpoch": 1797693576.746316,
+      "ms": 89,
+      "bytes": 5453,
+      "status": 200
+    },
+    {
+      "path": "/settings",
+      "hostEpoch": 1797693576.8350224,
+      "ms": 56,
+      "bytes": 506,
+      "status": 200
+    },
+    {
+      "path": "/status",
+      "hostEpoch": 1797693576.8910422,
+      "ms": 127,
+      "bytes": 169,
+      "status": 200
+    },
+    {
+      "path": "/logs",
+      "hostEpoch": 1797693577.0176764,
+      "ms": 5034,
+      "bytes": 12446,
+      "status": 200
+    },
+    {
+      "path": "/log",
+      "hostEpoch": 1797693582.051339,
+      "ms": 26470,
+      "bytes": 105927,
+      "status": 200
+    }
+  ],
+  "exports": [],
+  "originalWifiSSID": "Airtel_2G",
+  "settings": {
+    "ssid": "Sensor Testing",
+    "base": "https://esp32-fleet-iot-project3.vercel.app",
+    "ota": "https://esp32-fleet-iot-project3.vercel.app/v1/firmware",
+    "endpoint": "/v1/telemetry",
+    "sensitivity": 1,
+    "touch": 30,
+    "interval": 10,
+    "motionThreshold": 1.5,
+    "node": "esp32-d01de2f4e9d4",
+    "version": "node1-tls-memory-canary-v2",
+    "calibration": {
+      "enabled": true,
+      "nodeId": "esp32-d01de2f4e9d4",
+      "revision": "n1-20261125-v1",
+      "bias": [
+        0.124301,
+        -0.196011,
+        -1.757719
+      ],
+      "scale": [
+        0.990319,
+        0.971404,
+        1.026839
+      ]
+    }
+  },
+  "freshBaselineCaptured": true,
+  "result": "INCOMPLETE OR FAIL: IncompleteRead(13258 bytes read, 92669 more expected)",
+  "originalNetworkRestored": true,
+  "restoreAttempts": [
+    {
+      "returncode": 0,
+      "message": "Connection request was completed successfully."
+    }
+  ],
+  "temporaryProfileRemoved": true,
+  "completedEpoch": 1797693647.765049
+}

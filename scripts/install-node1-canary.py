@@ -11,7 +11,8 @@ p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--port',default='COM5')
 p.add_argument('--image',required=True)
 p.add_argument('--sha256',required=True)
-p.add_argument('--known-good',required=True,help='Published 1b42219 binary, SHA pinned below')
+p.add_argument('--known-good',required=True,help='Exact currently confirmed image')
+p.add_argument('--known-good-sha256',default='5b4bef9684908a5085a9e23f904b2fc8207ea36a3c9031b215822f7c15cf6647')
 p.add_argument('--baseline',required=True,help='Acknowledged pre-install capture directory')
 p.add_argument('--output',required=True,help='NEW directory under ignored work/')
 a=p.parse_args()
@@ -22,7 +23,8 @@ if not re.fullmatch('[0-9a-f]{64}',a.sha256):p.error('Expected SHA-256 is requir
 source=Path(a.image).resolve();known=Path(a.known_good).resolve()
 data=source.read_bytes()
 assert 0<len(data)<=0x140000 and hashlib.sha256(data).hexdigest()==a.sha256
-assert hashlib.sha256(known.read_bytes()).hexdigest()=='5b4bef9684908a5085a9e23f904b2fc8207ea36a3c9031b215822f7c15cf6647'
+assert re.fullmatch('[0-9a-f]{64}',a.known_good_sha256)
+assert hashlib.sha256(known.read_bytes()).hexdigest()==a.known_good_sha256
 b=json.loads((Path(a.baseline)/'metadata.json').read_text(encoding='utf-8'))
 assert b['nodeId']=='esp32-d01de2f4e9d4' and b['result'].startswith('CAPTURE COMPLETE')
 assert b['originalNetworkRestored'] and b['portalStatusBeforeExport']['pending']==0
@@ -73,7 +75,7 @@ try:
  assert seq<0xffffffff
  crc=binascii.crc32(struct.pack('<I',seq),0xffffffff)&0xffffffff;sector=struct.pack('<I20sII',seq,b'\xff'*20,0,crc)+b'\xff'*(4096-32)
  selection=root/'new-selection.bin';selection.write_bytes(sector)
- evidence={'nodeId':'esp32-d01de2f4e9d4','previousEntries':entries,'previousActive':active,'targetAddress':target,'newSequence':seq,'state':'NEW','imageBytes':len(data),'imageSha256':hashlib.sha256(data).hexdigest(),'knownGoodPreserved':True,'bootNvsPartitionMetadataUnchangedDuringStage':True,'filesystemWrites':'none; retained logs exported separately','selectionWriteVerified':False}
+ evidence={'nodeId':'esp32-d01de2f4e9d4','previousEntries':entries,'previousActive':active,'targetAddress':target,'newSequence':seq,'state':'NEW','imageBytes':len(data),'imageSha256':hashlib.sha256(data).hexdigest(),'knownGoodPreserved':True,'knownGoodSha256':a.known_good_sha256,'bootNvsPartitionMetadataUnchangedDuringStage':True,'filesystemWrites':'none; retained logs exported separately','selectionWriteVerified':False}
  (root/'install.json').write_text(json.dumps(evidence,indent=2))
  text=run(['write_flash','-z',hex(0xe000+(1-active['sector'])*4096),str(selection)],'activate-verified-image','hard_reset');resumed=True;assert 'Hash of data verified.' in text
  evidence['selectionWriteVerified']=True;(root/'install.json').write_text(json.dumps(evidence,indent=2));print('Node 1 isolated TLS candidate selected NEW; observing health confirmation is required',flush=True)

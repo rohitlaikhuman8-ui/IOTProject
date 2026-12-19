@@ -1,3 +1,5 @@
+**December 19 follow-up:** [integrated harness repair and repeat acceptance](NODE1-HARNESS-ACCEPTANCE-2026-12-19.md) supersedes the earlier limited-check conclusion. Repeated runs caught additional allocation failures; final acceptance is pending a browser-isolated rerun. Other nodes remain unchanged.
+
 # Node 1 TLS memory repair â€” December 18, 2026
 
 Scope: Node 1 `esp32-d01de2f4e9d4`, COM5, ADXL345 SDA21/SCL22, existing calibration `n1-20261125-v1`. Other nodes and the stable fleet manifest must remain unchanged during acceptance. Source branch: `codex/node1-tls-memory-fix`. Do not merge firmware into main until fleet rollout is intended: its Actions workflow automatically publishes updates.

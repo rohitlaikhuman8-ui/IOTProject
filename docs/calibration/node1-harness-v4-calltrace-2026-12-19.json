@@ -1,0 +1,15 @@
+{
+  "nodeId": "esp32-d01de2f4e9d4",
+  "resolvedFrames": [
+    "0x40084144: heap_caps_alloc_failed at /home/runner/work/esp32-arduino-lib-builder/esp32-arduino-lib-builder/esp-idf/components/heap/heap_caps.c:97",
+    "0x40084280: heap_caps_malloc at /home/runner/work/esp32-arduino-lib-builder/esp32-arduino-lib-builder/esp-idf/components/heap/heap_caps.c:202",
+    "0x40084299: heap_caps_malloc_default at /home/runner/work/esp32-arduino-lib-builder/esp32-arduino-lib-builder/esp-idf/components/heap/heap_caps.c:220",
+    "0x40094b64: malloc at /home/runner/work/esp32-arduino-lib-builder/esp32-arduino-lib-builder/esp-idf/components/newlib/heap.c:25",
+    "0x40083f8c: wifi_malloc at /home/runner/work/esp32-arduino-lib-builder/esp32-arduino-lib-builder/esp-idf/components/esp_wifi/esp32/esp_adapter.c:74",
+    "0x4019b9e0: esf_buf_alloc_dynamic at ??:?",
+    "0x4019c1ab: esf_buf_alloc at ??:?",
+    "0x4019cf87: wDev_IndicateFrame at ??:?",
+    "0x4019d41c: wDev_ProcessRxSucData at ??:?",
+    "0x4019d4ce: wdevProcessRxSucDataAll at ??:?"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "checks": [
+    {
+      "run": "node2-v13-manual-batch1-retry-20261220",
+      "nodeId": "esp32-7839a3f4e9d4",
+      "newRecords": 10,
+      "newRecordBootIds": [
+        "9f38157673ca5fa230154119d8c60b3b"
+      ],
+      "noBootBannerDuringRun": true
+    },
+    {
+      "run": "node2-v13-manual-batch2-20261220",
+      "nodeId": "esp32-7839a3f4e9d4",
+      "newRecords": 10,
+      "newRecordBootIds": [
+        "81b2fe7cb85f0aa0b12ff046d480d868"
+      ],
+      "noBootBannerDuringRun": true
+    },
+    {
+      "run": "node3-v13-batch1-20261220",
+      "nodeId": "esp32-986aa3f4e9d4",
+      "newRecords": 8,
+      "newRecordBootIds": [
+        "c51f951b7f74a942a932e5a50a87f64a"
+      ],
+      "noBootBannerDuringRun": true
+    },
+    {
+      "run": "node3-v13-batch2-fixed-20261220",
+      "nodeId": "esp32-986aa3f4e9d4",
+      "newRecords": 10,
+      "newRecordBootIds": [
+        "746fd44f378ab8165297278038cfa306"
+      ],
+      "noBootBannerDuringRun": true
+    },
+    {
+      "run": "node4-v13-batch1-retry-20261220",
+      "nodeId": "esp32-3013a5f4e9d4",
+      "newRecords": 10,
+      "newRecordBootIds": [
+        "b89ccd0e4bd9ff0f280995d1cae00462"
+      ],
+      "noBootBannerDuringRun": true
+    },
+    {
+      "run": "node4-v13-batch2-20261220",
+      "nodeId": "esp32-3013a5f4e9d4",
+      "newRecords": 10,
+      "newRecordBootIds": [
+        "ff9a5dc63cc4a09144f7df3287bc8510"
+      ],
+      "noBootBannerDuringRun": true
+    }
+  ]
+}

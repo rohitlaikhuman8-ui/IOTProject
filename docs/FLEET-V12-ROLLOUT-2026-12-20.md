@@ -1,13 +1,15 @@
-# Sequential V12 update and bench checks
+# Sequential ESP32 update and bench checks: V12 base / V13 diagnostics
 
-The operator authorized updating Nodes2–4 individually after [Node1 acceptance](NODE1-HARNESS-ACCEPTANCE-2026-12-19.md). Keep the stable fleet manifest unchanged while these USB installations and per-board tests are performed. A firmware merge to main publishes an OTA release, so this work stays on `codex/node1-tls-memory-fix` until sequential acceptance is complete.
+The operator authorized updating Nodes2–4 individually after [Node1 acceptance](NODE1-HARNESS-ACCEPTANCE-2026-12-19.md). These USB installations and per-board tests were performed without changing the stable fleet manifest. A firmware merge to main publishes an OTA release; this work remains on `codex/node1-tls-memory-fix` pending a deliberate finalized production release, with the broader validation limitations below still open.
+
+**Completed December20:** Nodes2–4 each passed two accepted, manually isolated ten-cycle batches across restarts and final cloud/queue checks. They now run confirmed `fleet-storage-diagnostic-v13`; Node1 remains on `node1-harness-canary-v12`. All four reported healthy in the final fleet checkpoint. This is controlled bench acceptance. The broader uncontrolled-load discrepancy and hardware/endurance checks below remain open; no production-readiness certification or shared OTA release is claimed.
 
 | Board | Node ID | Expected calibration | Current checkpoint |
 | --- | --- | --- | --- |
 | Node1 | esp32-d01de2f4e9d4 | n1-20261125-v1 | Node1/V12 passed two ten-cycle batches across restart and final cloud checks |
 | Node2 | esp32-7839a3f4e9d4 | n2-20261126-v2 | V13 controlled bench passed twice across restart, normal logging/Atlas verified; earlier uncontrolled-load failures remain open |
 | Node3 | esp32-986aa3f4e9d4 | n3-20261126-v1 | V13 controlled bench passed across restarts; cleanup regression corrected; final normal logging/Atlas verified |
-| Node4 | esp32-3013a5f4e9d4 | n4-20261126-v1 | Waiting for its individual USB session |
+| Node4 | esp32-3013a5f4e9d4 | n4-20261126-v1 | V13 controlled bench passed across restart; final normal logging/Atlas verified |
 
 ## Guarded tools
 
@@ -31,7 +33,7 @@ Example Node2 commands (use new output directories for every attempt):
 
 ```powershell
 python scripts/capture-local-log.py --port COM5 --node esp32-7839a3f4e9d4 --output work/NEW_NODE2_BASELINE
-python scripts/build-node1-tls-canary.py --node esp32-7839a3f4e9d4 --version CANDIDATE_VERSION --output .build/NEW_FLEET_BUILD
+python scripts/build-node1-tls-canary.py --node esp32-7839a3f4e9d4 --version CANDIDATE_VERSION --storage-diagnostics --output .build/NEW_FLEET_BUILD
 python scripts/install-node1-canary.py --node esp32-7839a3f4e9d4 --port COM5 --image IMAGE_BIN --sha256 IMAGE_SHA256 --known-good CURRENT_CONFIRMED_BIN --known-good-sha256 CURRENT_CONFIRMED_SHA256 --baseline work/NEW_NODE2_BASELINE --output work/NEW_NODE2_INSTALL
 python scripts/observe-fleet-node.py --node esp32-7839a3f4e9d4 --version CANDIDATE_VERSION --output work/NEW_NODE2_BOOT --seconds 135
 python scripts/test-node1-tls-portal.py --node esp32-7839a3f4e9d4 --version CANDIDATE_VERSION --credentials PRIVATE_AP_JSON --baseline work/NEW_NODE2_BASELINE --output work/NEW_NODE2_BATCH1 --cycles 10 --manual-isolation
@@ -132,3 +134,37 @@ The repeated ten-cycle test after the restoration fix passed every device and cl
 Setup was closed with saved settings retained. Final USB observation passed a zero queue checkpoint followed by sixty seconds of fresh cloud status and at most two pending records. Atlas at22:42:58IST showed confirmed V13 in `running` mode, zero pending,256local records, healthy sensor/storage, synchronized time and calibration `n3-20261126-v1`. All thirty protected event IDs were present exactly once in Atlas. Node3 is left logging normally on COM8.
 
 Evidence: [passing repeat after cleanup fix](acceptance/node3-v13-2026-12-20/batch2-fixed.json), [restart observation](acceptance/node3-v13-2026-12-20/cleanup-fixed-boot.json), [complete after-export](acceptance/node3-v13-2026-12-20/batch2-fixed-after.ndjson), [independent retention proof](acceptance/node3-v13-2026-12-20/retention-proof.json), [final USB/cloud observation](acceptance/node3-v13-2026-12-20/final-cloud.json), [final Atlas state](acceptance/node3-v13-2026-12-20/final-atlas.json), and [thirty unique Atlas matches](acceptance/node3-v13-2026-12-20/atlas-events.json).
+
+## Node4 USB discovery and baseline
+
+Node4 was already reporting healthy sensor/storage/time from its saved1b firmware, but its USB application identity was not initially available. Windows listed three CP210x ports, no USB device errors, Node2 on COM5 and Node3 on COM8; an earlier COM6 read also briefly lacked a complete identity. No unverified board was flashed or reconfigured. The operator connected Node4 with a tested data cable. Subsequent read-only status requests identified Node4 on COM8, with ADXL345 address83, expected `n4-20261126-v1`, Wi-Fi/storage ready and confirmed `1b42219bcad75930aef5550f9c83df82add388cf`.
+
+COM8 was previously Node3 and is now Node4 after the cable change. Node1 still identifies on COM6 and Node2 on COM5. Port numbers describe the current Windows connection, not persistent fleet identity; always verify the returned Node ID and do not infer identity from the COM number alone. Allow startup to settle and repeat bounded status requests if an immediate request receives no complete response.
+
+The operator-isolated full-export baseline passed with256unique same-node records, thirty protected timestamped IDs/hashes, zero pending before export, exact HTTP length and full original-network/profile cleanup. Node4 staging then began using the exact shared V13 image and the verified published1b current image/hash, with its own baseline and fresh sensor/calibration preflight. Its settings, credentials, calibration and filesystem remain protected by the same inactive-slot verification procedure.
+
+Initial evidence: [bounded USB discovery](acceptance/node4-v13-2026-12-20/discovery-before-ready.json), [confirmed USB identity](acceptance/node4-v13-2026-12-20/usb-identity.json), [baseline metadata](acceptance/node4-v13-2026-12-20/baseline.json), and [complete baseline](acceptance/node4-v13-2026-12-20/baseline.ndjson).
+
+### Node4 completed controlled result
+
+Inactive-slot staging passed all MAC/layout/image/metadata checks and preserved the confirmed1b image, local log and settings. No BOOT-button input was required. V13 opened startup setup, detected the ADXL345 at0x53, rejoined saved Wi-Fi, retained `n4-20261126-v1`, boot-confirmed and resumed uploads.
+
+The first local isolation prompt expired without an operator click. No stress cycles ran; Wi-Fi/profile cleanup passed and that incomplete result is archived. After the operator confirmed readiness, only the maintenance setup window was closed/reopened with saved settings intact. The first ten-cycle batch then passed. An explicit restart followed, with sensor/calibration/network recovery verified; the second manually isolated ten-cycle batch also passed.
+
+Both accepted batches passed complete portal responses, manifest TLS/telemetry, client-abort recovery, exact protected-record hashes, journal256valid/zero invalid, zero allocation failures/reserve misses, stack margins above2048bytes and exact original-network/profile/subnet cleanup. All thirty pre-install protected records survived the update and restart byte-for-byte and were found exactly once in Atlas.
+
+The test portal was closed, retaining automatic startup setup behavior for future boots. Final USB observation passed zero pending followed by sixty seconds of fresh cloud status with at most two in-flight records. Final Atlas state at23:22:40IST showed V13 in `running` mode, healthy sensor/storage/time,256local records, correct calibration and one newly in-flight record; a zero queue checkpoint had already been verified. Node4 is left logging normally.
+
+Evidence: [fresh preflight](acceptance/node4-v13-2026-12-20/preflight.json), [verified installation](acceptance/node4-v13-2026-12-20/install.json), [boot observation](acceptance/node4-v13-2026-12-20/boot.json), [unconfirmed prompt timeout](acceptance/node4-v13-2026-12-20/prompt-timeout.json), [first accepted batch](acceptance/node4-v13-2026-12-20/batch1.json), [restart observation](acceptance/node4-v13-2026-12-20/repeat-boot.json), [second accepted batch](acceptance/node4-v13-2026-12-20/batch2.json), [independent retention proof](acceptance/node4-v13-2026-12-20/retention-proof.json), [final cloud observation](acceptance/node4-v13-2026-12-20/final-cloud.json), [final Atlas state](acceptance/node4-v13-2026-12-20/final-atlas.json), and [thirty unique Atlas matches](acceptance/node4-v13-2026-12-20/atlas-events.json).
+
+## Final fleet checkpoint and operating reminders
+
+At23:22:41IST, all four registered nodes had reported within the preceding0–4seconds. Each reported `running`,256local records, healthy sensor/storage, synchronized time and its expected calibration. Nodes1–3 had zero pending; Node4 had one in-flight record. See the [final four-node checkpoint](acceptance/fleet-after-sequential-update-2026-12-20.json). Independent inspection of before/after exports also found one boot ID for newly created records within each accepted batch and no boot banner during those runs: [accepted-batch boot consistency](acceptance/accepted-batch-boot-consistency-2026-12-20.json).
+
+- Normal power-up uses the saved Wi-Fi/settings/calibration; re-entry is unnecessary. Startup setup still intentionally opens for15minutes after boot while the node attempts saved Wi-Fi. Temporary setup visibility does not mean settings were lost.
+- Use2.4GHz Wi-Fi for these classic ESP32 boards. After configuring a node, close its local ESP32 setup pages and return the laptop to its Internet network. Multiple polling setup pages were an observed load confounder and are outside the accepted controlled scope. The Vercel dashboard reads cloud data.
+- Keep the laptop awake and USB/Wi-Fi unchanged during an integration run. Handle the local prompt after AP association; a chat reply cannot replace its Continue click while the laptop is on a no-Internet AP. Cancellation/timeout is an incomplete test, not a pass.
+- Local acknowledged logs rotate within the256-record limit; do not mistake normal acknowledged rotation for corruption. Pending records remain protected. Daily IST CSV/Drive exports follow the existing [daily export procedure](DAILY-EXPORTS.md).
+- The earlier multi-page allocation/journal discrepancy remains a broader-load follow-up. Measured brownout, actual flash-write interruption, long endurance and full OTA binary-download/rollback checks for this candidate remain separate. Keep firmware off main until a deliberate finalized fleet release: main's workflow updates every node.
+
+No shared manifest, backend credentials, node registration or stored Wi-Fi password was changed by this sequential update. AP credentials and flash/NVS backups remain private under ignored `work/`; all documentation is under `docs/` except the root README. Raw NDJSON evidence is marked `-text` in Git attributes so Windows line-ending conversion does not alter exported byte hashes.

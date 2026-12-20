@@ -1,6 +1,6 @@
 **December 20 Node 1 bench acceptance passed:** [V12 repair, twenty stress cycles across restart, exact record retention and final Atlas/queue checks](docs/NODE1-HARNESS-ACCEPTANCE-2026-12-19.md). Node 1 is logging normally. The fix remains on `codex/node1-tls-memory-fix`; subsequent individual-node updates are tracked below, and the stable fleet manifest is unchanged. This limited bench result does not certify endurance or physical brownout/write-interruption tests.
 
-**Sequential updates authorized:** [Nodes2–4 rollout procedure and per-node status](docs/FLEET-V12-ROLLOUT-2026-12-20.md). Each board is identified, updated and tested separately before proceeding to the next; the shared OTA manifest remains unchanged during staged acceptance.
+**Nodes 2–4 controlled bench updates completed:** [Per-node firmware, calibration, tests, operating procedure and evidence](docs/FLEET-V12-ROLLOUT-2026-12-20.md). Each passed twenty accepted cycles across restarts, local journal/record-retention checks and final Atlas/queue verification on `fleet-storage-diagnostic-v13`. All four nodes reported healthy in the final checkpoint. Earlier uncontrolled-load failures and remaining production-validation limits are documented; the shared OTA manifest is unchanged.
 
 **Node 1 TLS canary:** [repair, test results and operating procedure](docs/NODE1-TLS-MEMORY-FIX.md). Changes are isolated to Node 1; the stable fleet manifest and other nodes remain unchanged.
 

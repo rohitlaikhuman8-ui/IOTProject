@@ -1,9 +1,9 @@
-"""Node 1 hardware acceptance: portal streaming, cloud TLS and OTA manifest reuse.
+"""Registered-node acceptance: portal streaming, cloud TLS and OTA manifest reuse.
 
 Windows only. Requires an already-open startup AP and private AP credentials JSON.
 Never submits settings, reboots, stages OTA images, or changes the fleet manifest.
 Temporary laptop Wi-Fi profile is removed and original network restored finally.
-Run only on the isolated Node 1 canary, with the other nodes left unchanged.
+Run on one explicitly selected commissioned candidate at a time.
 """
 import argparse
 import hashlib
@@ -15,26 +15,30 @@ import subprocess
 import threading
 import traceback
 import uuid
-from node1_harness_support import wifi_fields, json_frames, restore_wifi, ensure_ipv4
+from node1_harness_support import wifi_fields, json_frames, restore_wifi, ensure_ipv4, manual_browser_isolation
 import time
 import urllib.error
 import urllib.request
 from xml.sax.saxutils import escape
 
 import serial
+from fleet_hardware import registered_node
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--port', default='COM5')
+p.add_argument('--node', type=registered_node, default='esp32-d01de2f4e9d4')
 p.add_argument('--credentials', required=True)
 p.add_argument('--version', required=True)
 p.add_argument('--baseline', required=True, help='Pre-install capture directory')
 p.add_argument('--output', required=True)
 p.add_argument('--fresh-baseline', action='store_true', help='Capture new acknowledged IDs; retain provided calibration reference')
 p.add_argument('--cycles', type=int, default=10, help='Use 10-cycle batches within the 15-minute setup window')
+p.add_argument('--wait-for-isolation', action='store_true', help='After AP join, wait up to 120s for browser-isolated.json in the new output directory')
+p.add_argument('--manual-isolation', action='store_true', help='Show a local operator prompt after AP join; works while chat has no Internet')
 a = p.parse_args()
 if not 4 <= a.cycles <= 60:
     p.error('Use 4ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“60 cycles')
-node = 'esp32-d01de2f4e9d4'
+node = a.node
 key = json.loads(Path(a.credentials).read_text(encoding='utf-8'))
 assert key['ssid'] == 'ESP32-Setup-' + node[6:]
 baseline = json.loads((Path(a.baseline) / 'metadata.json').read_text(encoding='utf-8'))
@@ -135,6 +139,7 @@ def collect():
                     elif 'version' in obj:
                         e['states'].append({'hostEpoch': time.time(), 'status': obj})
                         assert obj['version'] == a.version, 'Wrong canary version'
+                        assert obj['sensorAddress'] in (0x1d, 0x53) and obj['storageReady'], 'Sensor/storage readiness required'
                         assert obj['calibration'] == baseline['serialBefore']['calibration']
                         assert obj['allocationFailures'] == 0, 'Allocation failure observed'
                         assert obj.get('tlsRecordMisses', 0) == 0, 'TLS record reserve exhausted'
@@ -246,6 +251,22 @@ try:
         time.sleep(1)
     assert wifi()[0] == key['ssid'], 'Setup AP join failed'
     ap_route_ready()
+    if a.wait_for_isolation or a.manual_isolation:
+        (out/'network-ready.json').write_text(json.dumps({'nodeId':node,'readyEpoch':time.time()}),encoding='utf-8')
+        print('WAITING FOR PORTAL TAB ISOLATION: '+str(out/'browser-isolated.json'),flush=True)
+        deadline=time.monotonic()+120
+        if a.manual_isolation:
+            confirmation=manual_browser_isolation(node,health=healthy_reader)
+            (out/'browser-isolated.json').write_text(json.dumps(confirmation),encoding='utf-8')
+        while not (out/'browser-isolated.json').exists() and time.monotonic()<deadline:
+            healthy_reader()
+            time.sleep(.25)
+        assert (out/'browser-isolated.json').exists(), 'Portal-tab isolation was not verified before timeout'
+        isolated=json.loads((out/'browser-isolated.json').read_text(encoding='utf-8'))
+        assert isolated['nodeId']==node and isolated['remainingSetupTabs']==0
+        assert e['startedEpoch']<=isolated['confirmedEpoch']<=time.time() and time.time()-isolated['confirmedEpoch']<30
+        e['browserIsolation']=isolated
+        healthy_reader()
     assert b'Wi-Fi' in get('/')
     settings = json.loads(get('/settings'))
     settings.pop('token', None)

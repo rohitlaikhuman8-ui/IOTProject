@@ -1,14 +1,16 @@
-"""Install an isolated Node 1 canary into its inactive OTA slot.
+"""Install a registered node's isolated candidate into its inactive OTA slot.
 
 Backs up private metadata under work/, verifies MAC/layout/current confirmed image,
 verifies inactive image and unchanged boot/NVS before selecting NEW. Does not
 format LittleFS or publish a fleet manifest. Confirmation must be checked after boot.
-Requires Node 1 esp32-d01de2f4e9d4 on the selected USB port. Do not use on other nodes.
+Defaults to Node1 for compatibility. Other commissioned boards require --node.
 """
 import argparse,binascii,hashlib,json,re,struct,subprocess,sys
 from pathlib import Path
+from fleet_hardware import NODES, registered_node, read_installation_status
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--port',default='COM5')
+p.add_argument('--node',type=registered_node,default='esp32-d01de2f4e9d4')
 p.add_argument('--image',required=True)
 p.add_argument('--sha256',required=True)
 p.add_argument('--known-good',required=True,help='Exact currently confirmed image')
@@ -27,16 +29,20 @@ assert 0<len(data)<=0x140000 and hashlib.sha256(data).hexdigest()==a.sha256
 assert re.fullmatch('[0-9a-f]{64}',a.known_good_sha256)
 assert hashlib.sha256(known.read_bytes()).hexdigest()==a.known_good_sha256
 b=json.loads((Path(a.baseline)/'metadata.json').read_text(encoding='utf-8'))
-assert b['nodeId']=='esp32-d01de2f4e9d4' and b['result'].startswith('CAPTURE COMPLETE')
+assert b['nodeId']==a.node and b['result'].startswith('CAPTURE COMPLETE')
+assert b['serialBefore']['calibration']['revision']==NODES[a.node][2], 'Unexpected saved calibration'
 assert b['originalNetworkRestored'] and b['portalStatusBeforeExport']['pending']==0
 assert hashlib.sha256((Path(a.baseline)/'log.ndjson').read_bytes()).hexdigest()==b['exportSha256']
+preflight=read_installation_status(a.port,a.node)
+assert preflight['calibration']==b['serialBefore']['calibration'], 'Saved calibration changed since baseline'
 root.mkdir(parents=True,exist_ok=False)
+(root/'preflight-status.json').write_text(json.dumps(preflight,indent=2),encoding='utf-8')
 loader=workspace/'.build/pio/packages/tool-esptoolpy/esptool.py'
 def run(cmd,label,after='no_reset'):
  path=root/(label+'.log');assert not path.exists()
  with path.open('w',encoding='utf-8') as f:r=subprocess.run([sys.executable,str(loader),'--chip','esp32','--port',a.port,'--baud','115200','--after',after]+cmd,stdout=f,stderr=subprocess.STDOUT)
  text=path.read_text(encoding='utf-8',errors='replace')
- if r.returncode or 'MAC: d4:e9:f4:e2:1d:d0' not in text:raise RuntimeError(label+': '+text[-350:])
+ if r.returncode or 'MAC: '+NODES[a.node][1] not in text:raise RuntimeError(label+': '+text[-350:])
  return text
 def read(label):
  for attempt in range(2):
@@ -62,7 +68,7 @@ def layout(b):
 resumed=False
 try:
  boot=read('before');entries,active=layout(boot);address=0x10000+active['slot']*0x140000;target=0x10000+(1-active['slot'])*0x140000
- run(['verify_flash',hex(address),str(known)],'confirmed-production-verify');print('Node 1 MAC, layout and confirmed production slot verified',flush=True)
+ run(['verify_flash',hex(address),str(known)],'confirmed-production-verify');print(NODES[a.node][0]+' MAC, layout and confirmed current slot verified',flush=True)
  if a.verify_staged:print('Verifying already staged image; application writes skipped, all activation gates retained',flush=True)
  for off in (() if a.verify_staged else range(0,len(data),0x40000)):
   part=root/f'image-{off:08x}.bin';part.write_bytes(data[off:off+0x40000]);print('Writing inactive section '+hex(target+off),flush=True)
@@ -77,10 +83,10 @@ try:
  assert seq<0xffffffff
  crc=binascii.crc32(struct.pack('<I',seq),0xffffffff)&0xffffffff;sector=struct.pack('<I20sII',seq,b'\xff'*20,0,crc)+b'\xff'*(4096-32)
  selection=root/'new-selection.bin';selection.write_bytes(sector)
- evidence={'nodeId':'esp32-d01de2f4e9d4','previousEntries':entries,'previousActive':active,'targetAddress':target,'newSequence':seq,'state':'NEW','imageBytes':len(data),'imageSha256':hashlib.sha256(data).hexdigest(),'knownGoodPreserved':True,'knownGoodSha256':a.known_good_sha256,'bootNvsPartitionMetadataUnchangedDuringStage':True,'filesystemWrites':'none; retained logs exported separately','selectionWriteVerified':False}
+ evidence={'nodeId':a.node,'previousEntries':entries,'previousActive':active,'targetAddress':target,'newSequence':seq,'state':'NEW','imageBytes':len(data),'imageSha256':hashlib.sha256(data).hexdigest(),'knownGoodPreserved':True,'knownGoodSha256':a.known_good_sha256,'bootNvsPartitionMetadataUnchangedDuringStage':True,'filesystemWrites':'none; retained logs exported separately','selectionWriteVerified':False}
  (root/'install.json').write_text(json.dumps(evidence,indent=2))
  text=run(['write_flash','-z',hex(0xe000+(1-active['sector'])*4096),str(selection)],'activate-verified-image','hard_reset');resumed=True;assert 'Hash of data verified.' in text
- evidence['selectionWriteVerified']=True;(root/'install.json').write_text(json.dumps(evidence,indent=2));print('Node 1 isolated TLS candidate selected NEW; observing health confirmation is required',flush=True)
+ evidence['selectionWriteVerified']=True;(root/'install.json').write_text(json.dumps(evidence,indent=2));print(NODES[a.node][0]+' isolated TLS candidate selected NEW; observing health confirmation is required',flush=True)
 except BaseException:
  if not resumed:
   try:run(['read_mac'],'resume-after-failure','hard_reset')

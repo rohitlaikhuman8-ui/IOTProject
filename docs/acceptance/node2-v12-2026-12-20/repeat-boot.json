@@ -1,0 +1,937 @@
+{
+  "nodeId": "esp32-7839a3f4e9d4",
+  "startedEpoch": 1797772535.9565952,
+  "states": [
+    {
+      "hostEpoch": 1797772536.0896697,
+      "status": {
+        "nodeId": "esp32-7839a3f4e9d4",
+        "version": "fleet-harness-canary-v12",
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-7839a3f4e9d4",
+          "revision": "n2-20261126-v2",
+          "bias": [
+            -0.288439,
+            0.106403,
+            -2.478975
+          ],
+          "scale": [
+            0.980068,
+            0.984107,
+            1.026941
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -25,
+        "ip": "10.101.116.5",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 103,
+        "logRecords": 256,
+        "stackFreeBytes": 3260,
+        "uploadStackFreeBytes": 3732,
+        "heartbeatStackFreeBytes": 4312,
+        "freeHeap": 117564,
+        "freeInternal8bit": 78400,
+        "largestInternal8bit": 57332,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 32,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": true,
+        "timeIst": "2026-12-20 18:45:35 IST",
+        "pendingRecords": 0,
+        "lastCloudAgeMs": 2173
+      }
+    },
+    {
+      "hostEpoch": 1797772550.384711,
+      "status": {
+        "nodeId": "esp32-7839a3f4e9d4",
+        "version": "fleet-harness-canary-v12",
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-7839a3f4e9d4",
+          "revision": "n2-20261126-v2",
+          "bias": [
+            -0.288439,
+            0.106403,
+            -2.478975
+          ],
+          "scale": [
+            0.980068,
+            0.984107,
+            1.026941
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": false,
+        "wifiAssociated": false,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": true,
+        "ssid": "Sensor Testing",
+        "rssi": -23,
+        "ip": "0.0.0.0",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 103,
+        "logRecords": 256,
+        "stackFreeBytes": 5436,
+        "uploadStackFreeBytes": 7392,
+        "heartbeatStackFreeBytes": 7416,
+        "freeHeap": 147880,
+        "freeInternal8bit": 108716,
+        "largestInternal8bit": 102388,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 0,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 0,
+        "pendingVerification": false,
+        "ledOn": true,
+        "timeIst": "Waiting for time sync",
+        "pendingRecords": 1,
+        "lastCloudAgeMs": 0
+      }
+    },
+    {
+      "hostEpoch": 1797772550.5266333,
+      "status": {
+        "nodeId": "esp32-7839a3f4e9d4",
+        "version": "fleet-harness-canary-v12",
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-7839a3f4e9d4",
+          "revision": "n2-20261126-v2",
+          "bias": [
+            -0.288439,
+            0.106403,
+            -2.478975
+          ],
+          "scale": [
+            0.980068,
+            0.984107,
+            1.026941
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": false,
+        "wifiAssociated": false,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": true,
+        "ssid": "Sensor Testing",
+        "rssi": -23,
+        "ip": "0.0.0.0",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 103,
+        "logRecords": 256,
+        "stackFreeBytes": 5436,
+        "uploadStackFreeBytes": 7392,
+        "heartbeatStackFreeBytes": 7416,
+        "freeHeap": 147872,
+        "freeInternal8bit": 108708,
+        "largestInternal8bit": 102388,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 0,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 0,
+        "pendingVerification": false,
+        "ledOn": false,
+        "timeIst": "Waiting for time sync",
+        "pendingRecords": 1,
+        "lastCloudAgeMs": 0
+      }
+    },
+    {
+      "hostEpoch": 1797772557.1814103,
+      "status": {
+        "nodeId": "esp32-7839a3f4e9d4",
+        "version": "fleet-harness-canary-v12",
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-7839a3f4e9d4",
+          "revision": "n2-20261126-v2",
+          "bias": [
+            -0.288439,
+            0.106403,
+            -2.478975
+          ],
+          "scale": [
+            0.980068,
+            0.984107,
+            1.026941
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -22,
+        "ip": "10.101.116.5",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 103,
+        "logRecords": 256,
+        "stackFreeBytes": 5436,
+        "uploadStackFreeBytes": 4784,
+        "heartbeatStackFreeBytes": 5592,
+        "freeHeap": 124104,
+        "freeInternal8bit": 84940,
+        "largestInternal8bit": 77812,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 2,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": true,
+        "timeIst": "2026-12-20 18:45:56 IST",
+        "pendingRecords": 0,
+        "lastCloudAgeMs": 1356
+      }
+    },
+    {
+      "hostEpoch": 1797772564.2102652,
+      "status": {
+        "nodeId": "esp32-7839a3f4e9d4",
+        "version": "fleet-harness-canary-v12",
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-7839a3f4e9d4",
+          "revision": "n2-20261126-v2",
+          "bias": [
+            -0.288439,
+            0.106403,
+            -2.478975
+          ],
+          "scale": [
+            0.980068,
+            0.984107,
+            1.026941
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -26,
+        "ip": "10.101.116.5",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 103,
+        "logRecords": 256,
+        "stackFreeBytes": 5436,
+        "uploadStackFreeBytes": 4784,
+        "heartbeatStackFreeBytes": 5560,
+        "freeHeap": 129404,
+        "freeInternal8bit": 90240,
+        "largestInternal8bit": 77812,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 2,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": false,
+        "timeIst": "2026-12-20 18:46:03 IST",
+        "pendingRecords": 0,
+        "lastCloudAgeMs": 1022
+      }
+    },
+    {
+      "hostEpoch": 1797772571.3230796,
+      "status": {
+        "nodeId": "esp32-7839a3f4e9d4",
+        "version": "fleet-harness-canary-v12",
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-7839a3f4e9d4",
+          "revision": "n2-20261126-v2",
+          "bias": [
+            -0.288439,
+            0.106403,
+            -2.478975
+          ],
+          "scale": [
+            0.980068,
+            0.984107,
+            1.026941
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -25,
+        "ip": "10.101.116.5",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 101,
+        "logRecords": 256,
+        "stackFreeBytes": 5436,
+        "uploadStackFreeBytes": 4784,
+        "heartbeatStackFreeBytes": 5560,
+        "freeHeap": 127164,
+        "freeInternal8bit": 88000,
+        "largestInternal8bit": 77812,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 2,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": true,
+        "timeIst": "2026-12-20 18:46:11 IST",
+        "pendingRecords": 1,
+        "lastCloudAgeMs": 3616
+      }
+    },
+    {
+      "hostEpoch": 1797772578.3274624,
+      "status": {
+        "nodeId": "esp32-7839a3f4e9d4",
+        "version": "fleet-harness-canary-v12",
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-7839a3f4e9d4",
+          "revision": "n2-20261126-v2",
+          "bias": [
+            -0.288439,
+            0.106403,
+            -2.478975
+          ],
+          "scale": [
+            0.980068,
+            0.984107,
+            1.026941
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -23,
+        "ip": "10.101.116.5",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 103,
+        "logRecords": 256,
+        "stackFreeBytes": 5436,
+        "uploadStackFreeBytes": 4784,
+        "heartbeatStackFreeBytes": 5560,
+        "freeHeap": 129408,
+        "freeInternal8bit": 90244,
+        "largestInternal8bit": 77812,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 2,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": true,
+        "timeIst": "2026-12-20 18:46:18 IST",
+        "pendingRecords": 0,
+        "lastCloudAgeMs": 396
+      }
+    },
+    {
+      "hostEpoch": 1797772585.3292992,
+      "status": {
+        "nodeId": "esp32-7839a3f4e9d4",
+        "version": "fleet-harness-canary-v12",
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-7839a3f4e9d4",
+          "revision": "n2-20261126-v2",
+          "bias": [
+            -0.288439,
+            0.106403,
+            -2.478975
+          ],
+          "scale": [
+            0.980068,
+            0.984107,
+            1.026941
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -24,
+        "ip": "10.101.116.5",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 103,
+        "logRecords": 256,
+        "stackFreeBytes": 5436,
+        "uploadStackFreeBytes": 4784,
+        "heartbeatStackFreeBytes": 5560,
+        "freeHeap": 123968,
+        "freeInternal8bit": 84804,
+        "largestInternal8bit": 77812,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 2,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": true,
+        "timeIst": "2026-12-20 18:46:25 IST",
+        "pendingRecords": 0,
+        "lastCloudAgeMs": 1822
+      }
+    },
+    {
+      "hostEpoch": 1797772592.4162853,
+      "status": {
+        "nodeId": "esp32-7839a3f4e9d4",
+        "version": "fleet-harness-canary-v12",
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-7839a3f4e9d4",
+          "revision": "n2-20261126-v2",
+          "bias": [
+            -0.288439,
+            0.106403,
+            -2.478975
+          ],
+          "scale": [
+            0.980068,
+            0.984107,
+            1.026941
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -23,
+        "ip": "10.101.116.5",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 102,
+        "logRecords": 256,
+        "stackFreeBytes": 5420,
+        "uploadStackFreeBytes": 4784,
+        "heartbeatStackFreeBytes": 5560,
+        "freeHeap": 123372,
+        "freeInternal8bit": 84208,
+        "largestInternal8bit": 77812,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 2,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": true,
+        "timeIst": "2026-12-20 18:46:32 IST",
+        "pendingRecords": 1,
+        "lastCloudAgeMs": 8908
+      }
+    },
+    {
+      "hostEpoch": 1797772599.5131228,
+      "status": {
+        "nodeId": "esp32-7839a3f4e9d4",
+        "version": "fleet-harness-canary-v12",
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-7839a3f4e9d4",
+          "revision": "n2-20261126-v2",
+          "bias": [
+            -0.288439,
+            0.106403,
+            -2.478975
+          ],
+          "scale": [
+            0.980068,
+            0.984107,
+            1.026941
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -25,
+        "ip": "10.101.116.5",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 103,
+        "logRecords": 256,
+        "stackFreeBytes": 5420,
+        "uploadStackFreeBytes": 4784,
+        "heartbeatStackFreeBytes": 5544,
+        "freeHeap": 123788,
+        "freeInternal8bit": 84624,
+        "largestInternal8bit": 77812,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 4,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": false,
+        "timeIst": "2026-12-20 18:46:39 IST",
+        "pendingRecords": 0,
+        "lastCloudAgeMs": 1692
+      }
+    },
+    {
+      "hostEpoch": 1797772606.5964746,
+      "status": {
+        "nodeId": "esp32-7839a3f4e9d4",
+        "version": "fleet-harness-canary-v12",
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-7839a3f4e9d4",
+          "revision": "n2-20261126-v2",
+          "bias": [
+            -0.288439,
+            0.106403,
+            -2.478975
+          ],
+          "scale": [
+            0.980068,
+            0.984107,
+            1.026941
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -23,
+        "ip": "10.101.116.5",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 103,
+        "logRecords": 256,
+        "stackFreeBytes": 5420,
+        "uploadStackFreeBytes": 4784,
+        "heartbeatStackFreeBytes": 5544,
+        "freeHeap": 126032,
+        "freeInternal8bit": 86868,
+        "largestInternal8bit": 77812,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 4,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": true,
+        "timeIst": "2026-12-20 18:46:46 IST",
+        "pendingRecords": 0,
+        "lastCloudAgeMs": 2229
+      }
+    },
+    {
+      "hostEpoch": 1797772613.6420448,
+      "status": {
+        "nodeId": "esp32-7839a3f4e9d4",
+        "version": "fleet-harness-canary-v12",
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-7839a3f4e9d4",
+          "revision": "n2-20261126-v2",
+          "bias": [
+            -0.288439,
+            0.106403,
+            -2.478975
+          ],
+          "scale": [
+            0.980068,
+            0.984107,
+            1.026941
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -25,
+        "ip": "10.101.116.5",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 103,
+        "logRecords": 256,
+        "stackFreeBytes": 5420,
+        "uploadStackFreeBytes": 4784,
+        "heartbeatStackFreeBytes": 5544,
+        "freeHeap": 126020,
+        "freeInternal8bit": 86856,
+        "largestInternal8bit": 77812,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 4,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": true,
+        "timeIst": "2026-12-20 18:46:53 IST",
+        "pendingRecords": 0,
+        "lastCloudAgeMs": 2481
+      }
+    },
+    {
+      "hostEpoch": 1797772620.9224396,
+      "status": {
+        "nodeId": "esp32-7839a3f4e9d4",
+        "version": "fleet-harness-canary-v12",
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-7839a3f4e9d4",
+          "revision": "n2-20261126-v2",
+          "bias": [
+            -0.288439,
+            0.106403,
+            -2.478975
+          ],
+          "scale": [
+            0.980068,
+            0.984107,
+            1.026941
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -24,
+        "ip": "10.101.116.5",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 101,
+        "logRecords": 256,
+        "stackFreeBytes": 5420,
+        "uploadStackFreeBytes": 3760,
+        "heartbeatStackFreeBytes": 5544,
+        "freeHeap": 122308,
+        "freeInternal8bit": 83144,
+        "largestInternal8bit": 77812,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 6,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": true,
+        "timeIst": "2026-12-20 18:47:00 IST",
+        "pendingRecords": 1,
+        "lastCloudAgeMs": 2196
+      }
+    }
+  ],
+  "messages": [
+    {
+      "hostEpoch": 1797772536.757292,
+      "text": "Node esp32-7839a3f4e9d4, firmware fleet-harness-canary-v12, reset 1"
+    },
+    {
+      "hostEpoch": 1797772549.9221473,
+      "text": "Startup setup AP opened; connecting to saved Wi-Fi in parallel"
+    },
+    {
+      "hostEpoch": 1797772555.1298258,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797772555.7460673,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 614 ms"
+    },
+    {
+      "hostEpoch": 1797772555.7460673,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797772557.7957695,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 743 ms"
+    },
+    {
+      "hostEpoch": 1797772557.7966588,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797772562.2989986,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 910 ms"
+    },
+    {
+      "hostEpoch": 1797772562.2989986,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797772563.1189919,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 816 ms"
+    },
+    {
+      "hostEpoch": 1797772563.1189919,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797772567.6250916,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 546 ms"
+    },
+    {
+      "hostEpoch": 1797772567.6250916,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797772572.333773,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 1107 ms"
+    },
+    {
+      "hostEpoch": 1797772572.3346598,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797772572.9490168,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 612 ms"
+    },
+    {
+      "hostEpoch": 1797772572.9490168,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797772577.8519468,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 755 ms"
+    },
+    {
+      "hostEpoch": 1797772577.8519468,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797772583.4173431,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 2803 ms"
+    },
+    {
+      "hostEpoch": 1797772583.4173431,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797772593.44927,
+      "text": "Cloud transport error: esp=ESP_ERR_HTTP_FETCH_HEADER socket=0 free8=88832 largest8=77812 allocationsFailed=0 lastAllocation=0 caps=0"
+    },
+    {
+      "hostEpoch": 1797772593.4601407,
+      "text": "Cloud request /v1/heartbeat: HTTP -1 in 10033 ms"
+    },
+    {
+      "hostEpoch": 1797772593.4601407,
+      "text": "Heartbeat HTTP -1"
+    },
+    {
+      "hostEpoch": 1797772596.7088656,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 3244 ms"
+    },
+    {
+      "hostEpoch": 1797772596.7088656,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797772597.738592,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 1023 ms"
+    },
+    {
+      "hostEpoch": 1797772597.738592,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797772599.805994,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 1260 ms"
+    },
+    {
+      "hostEpoch": 1797772599.805994,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797772602.0290437,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 1059 ms"
+    },
+    {
+      "hostEpoch": 1797772602.0290437,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797772604.2852664,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 716 ms"
+    },
+    {
+      "hostEpoch": 1797772604.2852664,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797772609.673773,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 1079 ms"
+    },
+    {
+      "hostEpoch": 1797772609.673773,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797772611.0744133,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 771 ms"
+    },
+    {
+      "hostEpoch": 1797772611.0744133,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797772615.7714248,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 2137 ms"
+    },
+    {
+      "hostEpoch": 1797772615.7714248,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797772618.6432803,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 500 ms"
+    },
+    {
+      "hostEpoch": 1797772618.6452854,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797772618.6452854,
+      "text": "OTA checking manifest"
+    },
+    {
+      "hostEpoch": 1797772621.72273,
+      "text": "OTA HTTPS hop=0 status=200 length=-1"
+    },
+    {
+      "hostEpoch": 1797772621.7439096,
+      "text": "OTA manifest version=1b42219bcad75930aef5550f9c83df82add388cf running=fleet-harness-canary-v12"
+    },
+    {
+      "hostEpoch": 1797772621.7439096,
+      "text": "OTA canary: stable fleet version inspected; candidate retained during staged acceptance"
+    }
+  ],
+  "diagnostics": [],
+  "resetIssuedAfterIdentityCheck": true,
+  "result": "OBSERVATION COMPLETE: inspect recorded states; not an integrated acceptance result",
+  "completedEpoch": 1797772626.0047302
+}

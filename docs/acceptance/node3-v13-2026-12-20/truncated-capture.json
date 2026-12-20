@@ -1,0 +1,88 @@
+{
+  "nodeId": "esp32-986aa3f4e9d4",
+  "captureStartedEpoch": 1797784776.3647943,
+  "originalWifiSSID": "Airtel_2G",
+  "serialBefore": {
+    "nodeId": "esp32-986aa3f4e9d4",
+    "version": "1b42219bcad75930aef5550f9c83df82add388cf",
+    "calibration": {
+      "enabled": true,
+      "nodeId": "esp32-986aa3f4e9d4",
+      "revision": "n3-20261126-v1",
+      "bias": [
+        0.015584,
+        -0.127486,
+        -1.603618
+      ],
+      "scale": [
+        0.977145,
+        0.978043,
+        1.005285
+      ]
+    },
+    "storageReady": true,
+    "sensorAddress": 83,
+    "wifiConnected": true,
+    "wifiAssociated": true,
+    "wifiMode": 1,
+    "apClients": 0,
+    "portalStationPaused": false,
+    "portalStationProbe": false,
+    "ssid": "Sensor Testing",
+    "rssi": -43,
+    "ip": "10.101.116.86",
+    "portalActive": false,
+    "portalAutomatic": false,
+    "touchRaw": 109,
+    "logRecords": 256,
+    "stackFreeBytes": 13356,
+    "freeHeap": 78596,
+    "pendingVerification": false,
+    "ledOn": true,
+    "timeIst": "2026-12-20 22:09:39 IST",
+    "pendingRecords": 0,
+    "lastCloudAgeMs": 666
+  },
+  "apConnectionAttempts": [
+    {
+      "returncode": 1,
+      "message": "The network specified by profile \"CodexLocalLogCapture-9170d448\" is not available to connect."
+    },
+    {
+      "returncode": 0,
+      "message": "Connection request was completed successfully."
+    }
+  ],
+  "apIpv4Readiness": [
+    {
+      "operation": "address",
+      "details": "\nConfiguration for interface \"Wi-Fi\"\n    DHCP enabled:                         Yes\n    IP Address:                           192.168.4.2\n    Subnet Prefix:                        192.168.4.0/24 (mask 255.255.255.0)\n    Default Gateway:                      192.168.4.1\n    Gateway Metric:                       0\n    InterfaceMetric:                      50\n\n"
+    }
+  ],
+  "portalStatusBeforeExport": {
+    "nodeId": "esp32-986aa3f4e9d4",
+    "timeIst": "2026-12-20 22:09:58 IST",
+    "pending": 0,
+    "connection": "Cloud connected",
+    "wifiReady": true,
+    "portalStationPaused": false,
+    "apClients": 1
+  },
+  "result": "INCOMPLETE: IncompleteRead(19165 bytes read, 89500 more expected)",
+  "portalLeftOpenForFollowup": false,
+  "originalNetworkRestored": true,
+  "restoreAttempts": [
+    {
+      "returncode": 0,
+      "message": "Connection request was completed successfully."
+    }
+  ],
+  "originalIpv4Readiness": [
+    {
+      "operation": "address",
+      "details": "\nConfiguration for interface \"Wi-Fi\"\n    DHCP enabled:                         Yes\n    IP Address:                           192.168.29.220\n    Subnet Prefix:                        192.168.29.0/24 (mask 255.255.255.0)\n    Default Gateway:                      192.168.29.1\n    Gateway Metric:                       0\n    InterfaceMetric:                      50\n\n"
+    }
+  ],
+  "temporaryProfileRemoved": true,
+  "captureCompletedEpoch": 1797784822.8787465
+}

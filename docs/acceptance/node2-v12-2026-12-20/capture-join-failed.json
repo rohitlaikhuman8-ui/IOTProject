@@ -1,0 +1,63 @@
+{
+  "nodeId": "esp32-7839a3f4e9d4",
+  "captureStartedEpoch": 1797771248.302801,
+  "originalWifiSSID": "Sensor Testing",
+  "serialBefore": {
+    "nodeId": "esp32-7839a3f4e9d4",
+    "version": "c0e1dc440b9b24d856098d845483aa49904e6a7e",
+    "calibration": {
+      "enabled": true,
+      "nodeId": "esp32-7839a3f4e9d4",
+      "revision": "n2-20261126-v2",
+      "bias": [
+        -0.288439,
+        0.106403,
+        -2.478975
+      ],
+      "scale": [
+        0.980068,
+        0.984107,
+        1.026941
+      ]
+    },
+    "storageReady": true,
+    "sensorAddress": 0,
+    "wifiConnected": true,
+    "wifiAssociated": true,
+    "wifiMode": 1,
+    "apClients": 0,
+    "portalStationPaused": false,
+    "portalStationProbe": false,
+    "ssid": "Sensor Testing",
+    "rssi": -43,
+    "ip": "10.101.116.5",
+    "portalActive": false,
+    "portalAutomatic": false,
+    "touchRaw": 104,
+    "logRecords": 256,
+    "stackFreeBytes": 13692,
+    "freeHeap": 110204,
+    "pendingVerification": false,
+    "ledOn": false,
+    "timeIst": "2026-12-20 18:24:10 IST",
+    "pendingRecords": 0,
+    "lastCloudAgeMs": 4311
+  },
+  "result": "INCOMPLETE: Setup Wi-Fi connection request failed",
+  "portalLeftOpenForFollowup": false,
+  "originalNetworkRestored": true,
+  "restoreAttempts": [
+    {
+      "returncode": 0,
+      "message": "Connection request was completed successfully."
+    }
+  ],
+  "originalIpv4Readiness": [
+    {
+      "operation": "address",
+      "details": "\nConfiguration for interface \"Wi-Fi\"\n    DHCP enabled:                         Yes\n    IP Address:                           10.101.116.141\n    Subnet Prefix:                        10.101.116.0/24 (mask 255.255.255.0)\n    Default Gateway:                      10.101.116.223\n    Gateway Metric:                       0\n    InterfaceMetric:                      55\n\n"
+    }
+  ],
+  "temporaryProfileRemoved": true,
+  "captureCompletedEpoch": 1797771264.5318067
+}

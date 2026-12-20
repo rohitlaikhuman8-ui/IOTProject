@@ -1,9 +1,33 @@
 import unittest
 from types import SimpleNamespace
 from node1_harness_support import json_frames, restore_wifi, ipv4_on_network, ensure_ipv4
+from fleet_hardware import NODES, registered_node, require_installation_ready
 
 
 class SupportTests(unittest.TestCase):
+    def test_missing_sensor_and_unhealthy_current_status_block_installation(self):
+        node='esp32-7839a3f4e9d4'
+        good={'nodeId':node,'sensorAddress':0x53,'storageReady':True,'wifiConnected':True,'pendingVerification':False,
+              'calibration':{'nodeId':node,'revision':NODES[node][2],'enabled':True}}
+        require_installation_ready(good,node)
+        require_installation_ready(dict(good,sensorAddress=0x1d),node)
+        for change in ({'sensorAddress':0},{'sensorAddress':None},{'wifiConnected':False},{'storageReady':False},{'pendingVerification':True},{'nodeId':'esp32-3013a5f4e9d4'}):
+            with self.assertRaises(ValueError):
+                require_installation_ready(dict(good,**change),node)
+
+    def test_registered_ids_match_mac_byte_order_and_are_unique(self):
+        self.assertEqual(len(NODES), 4)
+        self.assertEqual(len({item[1] for item in NODES.values()}), 4)
+        for node, (_, mac, revision) in NODES.items():
+            self.assertEqual(node, 'esp32-' + ''.join(reversed(mac.split(':'))))
+            self.assertTrue(revision.startswith('n'))
+            self.assertEqual(registered_node(node), node)
+
+    def test_unregistered_target_is_rejected(self):
+        for target in ('esp32-000000000000', '', 'Node 2'):
+            with self.assertRaises(ValueError):
+                registered_node(target)
+
     def test_stale_router_address_is_not_ap_readiness(self):
         self.assertFalse(ipv4_on_network(' IP Address: 192.168.29.220\n', '192.168.4.0/24'))
         self.assertTrue(ipv4_on_network(' IP Address: 192.168.4.2\n', '192.168.4.0/24'))

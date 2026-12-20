@@ -15,7 +15,7 @@ import subprocess
 import threading
 import traceback
 import uuid
-from node1_harness_support import wifi_fields, json_frames, restore_wifi
+from node1_harness_support import wifi_fields, json_frames, restore_wifi, ensure_ipv4
 import time
 import urllib.error
 import urllib.request
@@ -30,7 +30,7 @@ p.add_argument('--version', required=True)
 p.add_argument('--baseline', required=True, help='Pre-install capture directory')
 p.add_argument('--output', required=True)
 p.add_argument('--fresh-baseline', action='store_true', help='Capture new acknowledged IDs; retain provided calibration reference')
-p.add_argument('--cycles', type=int, default=20)
+p.add_argument('--cycles', type=int, default=10, help='Use 10-cycle batches within the 15-minute setup window')
 a = p.parse_args()
 if not 4 <= a.cycles <= 60:
     p.error('Use 4ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“60 cycles')
@@ -75,6 +75,26 @@ assert original_ssid and original_profile
 e['originalWifiSSID'] = original_ssid
 e['originalWifiProfile'] = original_profile
 e['temporaryProfileName'] = profile_name
+original_ipv4 = subprocess.run(['netsh','interface','ipv4','show','addresses','name=' + original_network['interface']],capture_output=True,text=True,timeout=10).stdout
+original_prefix = re.search(r'Subnet Prefix:\s*([0-9./]+)', original_ipv4)
+assert original_prefix, 'Original network needs an IPv4 route before testing'
+original_prefix = original_prefix[1]
+
+def run_network(args, timeout):
+    return subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+
+def ap_route_ready():
+    current = wifi_fields(net('show', 'interfaces').stdout)
+    if current['ssid'] != key['ssid']:
+        net('connect', 'name=' + profile_name, 'ssid=' + key['ssid'])
+        deadline = time.monotonic() + 25
+        while wifi()[0] != key['ssid'] and time.monotonic() < deadline:
+            time.sleep(1)
+    assert wifi()[0] == key['ssid'], 'PRECONDITION FAILED: laptop left the setup Wi-Fi'
+    ready, evidence = ensure_ipv4(run_network, original_network['interface'], '192.168.4.0/24')
+    e.setdefault('apIpv4Readiness', []).append(evidence)
+    assert ready and wifi()[0] == key['ssid'], 'PRECONDITION FAILED: setup association has no valid 192.168.4.x DHCP route'
+
 
 
 def command(value):
@@ -119,7 +139,9 @@ def collect():
                         assert obj['allocationFailures'] == 0, 'Allocation failure observed'
                         assert obj.get('tlsRecordMisses', 0) == 0, 'TLS record reserve exhausted'
                         assert obj.get('tlsRecordsInUse', 0) <= 2, 'TLS record accounting invalid'
-                        if a.version == 'node1-harness-canary-v9':
+                        if a.version == 'node1-harness-canary-v11':
+                            assert obj['wifiRxLimit'] == obj['wifiTxLimit'] == 4 and not obj['wifiAggregation'], 'Low-throughput radio budget required'
+                        if a.version in ('node1-harness-canary-v9', 'node1-harness-canary-v10', 'node1-harness-canary-v11'):
                             assert obj['wifiInitBounded'] and obj['wifiPowerSave'] == 0 and obj['portalBacklog'] == 1, 'Bounded radio/server configuration required'
                         if a.version == 'node1-harness-canary-v8':
                             assert obj['wifiInitBounded'] and obj['wifiPowerSave'] == 0, 'Bounded awake radio configuration required'
@@ -170,6 +192,7 @@ def get(path, allow_retry=True):
                 while wifi()[0] != key['ssid'] and time.monotonic() < until:
                     healthy_reader()
                     time.sleep(1)
+            ap_route_ready()
             time.sleep(2)  # Association can precede Windows DHCP/route readiness.
     raise RuntimeError('HTTP retries exhausted')
 
@@ -209,7 +232,7 @@ try:
     first = e['states'][-1]['status']
     assert first['portalActive'] and not first['pendingVerification'] and first['wifiConnected']
     name, password = escape(key['ssid']), escape(key['password'])
-    profile_file.write_text('<?xml version="1.0"?><WLANProfile xmlns="http://www.microsoft.com/networking/WLAN/profile/v1"><name>' + profile_name + '</name><SSIDConfig><SSID><name>' + name + '</name></SSID></SSIDConfig><connectionType>ESS</connectionType><connectionMode>auto</connectionMode><MSM><security><authEncryption><authentication>WPA2PSK</authentication><encryption>AES</encryption><useOneX>false</useOneX></authEncryption><sharedKey><keyType>passPhrase</keyType><protected>false</protected><keyMaterial>' + password + '</keyMaterial></sharedKey></security></MSM></WLANProfile>', encoding='utf-8')
+    profile_file.write_text('<?xml version="1.0"?><WLANProfile xmlns="http://www.microsoft.com/networking/WLAN/profile/v1"><name>' + profile_name + '</name><SSIDConfig><SSID><name>' + name + '</name></SSID></SSIDConfig><connectionType>ESS</connectionType><connectionMode>auto</connectionMode><autoSwitch>false</autoSwitch><MSM><security><authEncryption><authentication>WPA2PSK</authentication><encryption>AES</encryption><useOneX>false</useOneX></authEncryption><sharedKey><keyType>passPhrase</keyType><protected>false</protected><keyMaterial>' + password + '</keyMaterial></sharedKey></security></MSM></WLANProfile>', encoding='utf-8')
     assert net('add', 'profile', 'filename=' + str(profile_file.resolve()), 'user=current').returncode == 0
     assert net('set', 'profileorder', 'name=' + profile_name, 'interface=' + original_network['interface'], 'priority=1').returncode == 0
     net('connect', 'name=' + profile_name, 'ssid=' + key['ssid'])
@@ -222,6 +245,7 @@ try:
             next_connect = time.monotonic() + 8
         time.sleep(1)
     assert wifi()[0] == key['ssid'], 'Setup AP join failed'
+    ap_route_ready()
     assert b'Wi-Fi' in get('/')
     settings = json.loads(get('/settings'))
     settings.pop('token', None)
@@ -316,6 +340,14 @@ finally:
         e['cleanupError'] = str(cleanup_error)
         e['originalNetworkRestored'] = False
     profile_file.unlink(missing_ok=True)
+    if e.get('originalNetworkRestored'):
+        try:
+            ready, evidence = ensure_ipv4(run_network, original_network['interface'], original_prefix)
+            e['originalIpv4Readiness'] = evidence
+            e['originalNetworkRestored'] = ready
+        except Exception as route_error:
+            e['originalNetworkRestored'] = False
+            e['cleanupError'] = str(route_error)
     if (not e.get('originalNetworkRestored') or not e.get('temporaryProfileRemoved') or
             not e['serialReaderStopped'] or errors):
         e['readerErrors'] = errors

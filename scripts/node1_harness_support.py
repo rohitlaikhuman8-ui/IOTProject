@@ -1,7 +1,34 @@
 """Small, independently testable Windows/UART helpers for Node 1 acceptance."""
 import json
+import ipaddress
 import re
 import time
+
+
+def ipv4_on_network(body, network):
+    expected = ipaddress.IPv4Network(network, strict=False)
+    addresses = re.findall(r'^\s*IP Address\s*:\s*([0-9.]+)', body, re.M)
+    return any(ipaddress.IPv4Address(address) in expected for address in addresses)
+
+
+def ensure_ipv4(run, interface, network, *, clock=time.monotonic, sleep=time.sleep):
+    """Association is insufficient: renew a stale DHCP address on this interface."""
+    observations = []
+    def ready():
+        reply = run(['netsh', 'interface', 'ipv4', 'show', 'addresses', 'name=' + interface], 10)
+        observations.append({'operation': 'address', 'details': reply.stdout})
+        return reply.returncode == 0 and ipv4_on_network(reply.stdout, network)
+    if ready():
+        return True, observations
+    for operation in ('/release', '/renew'):
+        reply = run(['ipconfig', operation, interface], 45)
+        observations.append({'operation': operation, 'returncode': reply.returncode, 'details': reply.stdout})
+    deadline = clock() + 20
+    while clock() < deadline:
+        if ready():
+            return True, observations
+        sleep(1)
+    return False, observations
 
 
 def wifi_fields(body):

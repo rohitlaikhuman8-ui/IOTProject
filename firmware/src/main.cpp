@@ -44,7 +44,9 @@ extern "C" {
 #define FLEET_ALLOW_OTA 1
 #endif
 
-SET_LOOP_TASK_STACK_SIZE(12288);
+// Acceptance measured >=7356 bytes unused at 12 KiB, including log exports.
+// Keep >3 KiB of measured margin while returning 4 KiB to the shared heap.
+SET_LOOP_TASK_STACK_SIZE(8192);
 
 extern const uint8_t caBundle[] asm("_binary_x509_crt_bundle_start");
 extern "C" esp_err_t esp_crt_bundle_attach(void *conf);
@@ -63,29 +65,14 @@ constexpr uint32_t HeartbeatInterval = 5000;
 constexpr uint32_t CloudTimeout = 90000;
 // Measured peak usage: upload 4.4 KiB, heartbeat 3.9 KiB, main loop 5.1 KiB.
 // Preserve >5 KiB measured worker margin and return 16 KiB total to heap.
-constexpr uint32_t NetworkTaskStackBytes = 10240;
+// Measured worst-case use was <4.5 KiB per network worker. Eight KiB leaves
+// >3.5 KiB margin per worker and returns another 4 KiB to Wi-Fi/TLS heap.
+constexpr uint32_t NetworkTaskStackBytes = 8192;
 
 SemaphoreHandle_t filesystemMutex, handshakeMutex;
 esp_http_client_handle_t cloudClient = nullptr;
 String cloudDate;
 TaskHandle_t networkTaskHandle, heartbeatTaskHandle;
-std::atomic<bool> wifiInitBounded{false};
-// Arduino's default 32 RX + 32 dynamic TX buffers can overcommit this node's
-// internal heap during simultaneous AP downloads and cloud TLS. Bound the
-// supported IDF init configuration without patching the installed framework.
-extern "C" esp_err_t __real_esp_wifi_init(const wifi_init_config_t *config);
-extern "C" esp_err_t __wrap_esp_wifi_init(const wifi_init_config_t *original) {
-  wifi_init_config_t config = *original;
-  config.static_rx_buf_num = 6;
-  config.dynamic_rx_buf_num = 8;
-  config.dynamic_tx_buf_num = 8;
-  config.static_tx_buf_num = config.tx_buf_type == 0 ? 8 : 0;
-  config.cache_tx_buf_num = 4;
-  config.rx_ba_win = 4;
-  esp_err_t result = __real_esp_wifi_init(&config);
-  wifiInitBounded = result == ESP_OK;
-  return result;
-}
 std::atomic<uint32_t> allocationFailures{0}, lastAllocationBytes{0}, lastAllocationCaps{0};
 std::atomic<int> lastCloudEspError{ESP_OK}, lastCloudSocketError{0};
 std::atomic<uint32_t> allocationTrace[10], allocationTraceCount{0};
@@ -197,15 +184,7 @@ public:
 };
 
 Preferences settings;
-class FleetPortalServer : public WebServer {
-public:
-  FleetPortalServer() : WebServer(80) {
-    // One active request plus one waiting connection. The SDK default backlog
-    // of four can retain multiple TCP receive windows beside AP/cloud buffers.
-    _server = WiFiServer(80, 1);
-  }
-};
-FleetPortalServer portal;
+WebServer portal(80);
 DNSServer dns;
 JsonDocument config;
 String nodeId;
@@ -969,13 +948,7 @@ void serviceSerial() {
       status["wifiConnected"] = stationReady();
       status["wifiAssociated"] = (WiFi.getMode() & WIFI_MODE_STA) && WiFi.status() == WL_CONNECTED;
       status["wifiMode"] = static_cast<int>(WiFi.getMode());
-      status["wifiPowerSave"] = static_cast<int>(WiFi.getSleep());
-      status["wifiInitBounded"] = wifiInitBounded.load();
-      status["portalBacklog"] = 1;
       status["apClients"] = portalActive ? WiFi.softAPgetStationNum() : 0;
-      uint8_t apProtocol = 0;
-      if (portalActive) esp_wifi_get_protocol(WIFI_IF_AP, &apProtocol);
-      status["apProtocol"] = apProtocol;
       status["portalStationPaused"] = portalStationPaused;
       status["portalStationProbe"] = portalStationProbe;
       status["ssid"] = config["ssid"] | "";
@@ -1539,8 +1512,6 @@ void setup() {
     state == ESP_OTA_IMG_PENDING_VERIFY;
   if (storageReady) nextSequence = scanLog().maxSequence + 1;
   else Serial.println("LittleFS unavailable; see first-flash instructions");
-  // Continuous telemetry and setup access prioritize radio responsiveness.
-  WiFi.setSleep(false);
   WiFi.persistent(false);
   // The loop owns bounded retries; background scans must not starve setup.
   WiFi.setAutoReconnect(false);

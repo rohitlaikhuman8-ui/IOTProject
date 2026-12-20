@@ -14,7 +14,7 @@ import subprocess
 import sys
 
 p = argparse.ArgumentParser(description=__doc__)
-p.add_argument('--version', default='node1-harness-canary-v9')
+p.add_argument('--version', default='node1-harness-canary-v12')
 p.add_argument('--output', required=True, help='NEW generated project under .build/')
 a = p.parse_args()
 if not re.fullmatch(r"[a-z0-9-]{1,48}", a.version):

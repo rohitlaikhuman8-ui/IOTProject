@@ -1,4 +1,4 @@
-**December 19 follow-up:** [integrated harness repair and repeat acceptance](NODE1-HARNESS-ACCEPTANCE-2026-12-19.md) supersedes the earlier limited-check conclusion. Repeated runs caught additional allocation failures; final acceptance is pending a browser-isolated rerun. Other nodes remain unchanged.
+**December20 follow-up:** [integrated harness repair and repeat acceptance](NODE1-HARNESS-ACCEPTANCE-2026-12-19.md) supersedes this earlier limited-check conclusion. V12 passed two isolated ten-cycle batches across restart, exact protected-record retention and final cloud/queue verification. Earlier failed candidates remain documented. Other nodes remain unchanged; physical brownout/write-interruption and endurance checks are outside this limited bench result.
 
 # Node 1 TLS memory repair â€” December 18, 2026
 

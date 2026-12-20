@@ -1,9 +1,33 @@
 import unittest
 from types import SimpleNamespace
-from node1_harness_support import json_frames, restore_wifi
+from node1_harness_support import json_frames, restore_wifi, ipv4_on_network, ensure_ipv4
 
 
 class SupportTests(unittest.TestCase):
+    def test_stale_router_address_is_not_ap_readiness(self):
+        self.assertFalse(ipv4_on_network(' IP Address: 192.168.29.220\n', '192.168.4.0/24'))
+        self.assertTrue(ipv4_on_network(' IP Address: 192.168.4.2\n', '192.168.4.0/24'))
+
+    def test_dhcp_recovery_uses_only_named_interface(self):
+        calls = []
+        def run(args, timeout):
+            calls.append(args)
+            renewed = any('/renew' in call for call in calls)
+            return SimpleNamespace(returncode=0, stdout=' IP Address: ' + ('192.168.4.2' if renewed else '192.168.29.220'))
+        ok, evidence = ensure_ipv4(run, 'Wi-Fi', '192.168.4.0/24')
+        self.assertTrue(ok)
+        self.assertIn(['ipconfig', '/release', 'Wi-Fi'], calls)
+        self.assertIn(['ipconfig', '/renew', 'Wi-Fi'], calls)
+        self.assertGreater(len(evidence), 2)
+
+    def test_ready_address_does_not_renew(self):
+        calls = []
+        def run(args, timeout):
+            calls.append(args)
+            return SimpleNamespace(returncode=0, stdout=' IP Address: 192.168.4.3')
+        self.assertTrue(ensure_ipv4(run, 'Wi-Fi', '192.168.4.0/24')[0])
+        self.assertEqual(len(calls), 1)
+
     def test_intact_diagnostic_survives_uart_prefix_suffix(self):
         line = 'HTTP 200 {"diagnostic":"storage-check","nodeId":"n1","valid":256} log'
         self.assertEqual(list(json_frames(line))[0]['valid'], 256)

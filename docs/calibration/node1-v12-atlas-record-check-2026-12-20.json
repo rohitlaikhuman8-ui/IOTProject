@@ -1,0 +1,324 @@
+{
+  "nodeId": "esp32-d01de2f4e9d4",
+  "scope": "Read-only query for the same 30 protected event IDs used in both integrated batches",
+  "expectedIds": [
+    "10a7eb9deba54876f7615bffe79f9dda",
+    "4540fbe285abb4387bbd0bfdcfaa59a4",
+    "d16951395ba7ee0a0bc2ae7789bac4e7",
+    "7a9dca3e6e42da4627d9ae75aee0076f",
+    "52a1ed797f8c0308f85f5cf43a7b34c0",
+    "93273c651a219e6be8e0a8bcc881a40a",
+    "870f736f9de485beb0027de6e275e327",
+    "0083074b9dbd7a13101070b7119ddc4d",
+    "7140a0dcdf4ff1df6136993ae7d712dc",
+    "9b24809f303a1b932c2d708ec3e25d1e",
+    "c29152a80fde9f6c6fe2e924dc4049a1",
+    "580cdd832710e021d242e60fc5f3d263",
+    "04773fd8f7febe002423893cd59f432a",
+    "5584457ae42b0bdd93ad046b0d240ebb",
+    "91146073266fce2e6668a3379f653f83",
+    "b0687019d2e5f8c4f4e156646be3133a",
+    "d487a159eddb149781db86101e1aefba",
+    "e9c6f83e40da2df0250662db159b6f56",
+    "20beab17e180413a5cba524d16841fe4",
+    "64552d375eac06fd8efc12dcd4a52e25",
+    "e118369cea26c18ce4ccce8c70553c53",
+    "8c74ab440efa769abcdb6708d297f3b1",
+    "8c29024972c50421e75cc56f43de5e48",
+    "7834fc60b299be59ba49d4694b1be9d9",
+    "d9800406b32f8bc2a559d7bced8f1e3e",
+    "197c7b9240516b0202ab8ddb4918ca50",
+    "6ea71459fa7b529034919cec4e4a5072",
+    "18b1e6f2a65bdf23dff73ab6bdff3fde",
+    "b025905f1e7dc7da7e287f28f3807534",
+    "17f5fe0076852a4ad435dbe5774642b5"
+  ],
+  "matchedDocuments": 30,
+  "uniqueMatchedIds": 30,
+  "allExpectedIdsPresentExactlyOnce": true,
+  "nodeSnapshot": {
+    "lastSeen": {
+      "$date": "2026-12-20T12:35:48.504Z"
+    },
+    "logRecords": 256,
+    "nodeId": "esp32-d01de2f4e9d4",
+    "sensorReady": true,
+    "storageReady": true,
+    "version": "node1-harness-canary-v12",
+    "bootId": "1946b1ba3efe7c6f314f20de6353f4ff",
+    "mode": "setup",
+    "pendingRecords": 2,
+    "timeSynced": true,
+    "calibrationRevision": "n1-20261125-v1"
+  },
+  "records": [
+    {
+      "bootId": "25a0db2e13a13fbc51e4b0c5535e8897",
+      "eventId": "17f5fe0076852a4ad435dbe5774642b5",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:10:53.852Z"
+      },
+      "sampledAt": 1797768651
+    },
+    {
+      "bootId": "25a0db2e13a13fbc51e4b0c5535e8897",
+      "eventId": "b025905f1e7dc7da7e287f28f3807534",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:11:02.858Z"
+      },
+      "sampledAt": 1797768661
+    },
+    {
+      "bootId": "25a0db2e13a13fbc51e4b0c5535e8897",
+      "eventId": "18b1e6f2a65bdf23dff73ab6bdff3fde",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:11:13.914Z"
+      },
+      "sampledAt": 1797768671
+    },
+    {
+      "bootId": "25a0db2e13a13fbc51e4b0c5535e8897",
+      "eventId": "6ea71459fa7b529034919cec4e4a5072",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:11:22.987Z"
+      },
+      "sampledAt": 1797768681
+    },
+    {
+      "bootId": "25a0db2e13a13fbc51e4b0c5535e8897",
+      "eventId": "197c7b9240516b0202ab8ddb4918ca50",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:11:32.168Z"
+      },
+      "sampledAt": 1797768691
+    },
+    {
+      "bootId": "25a0db2e13a13fbc51e4b0c5535e8897",
+      "eventId": "d9800406b32f8bc2a559d7bced8f1e3e",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:11:43.437Z"
+      },
+      "sampledAt": 1797768701
+    },
+    {
+      "bootId": "25a0db2e13a13fbc51e4b0c5535e8897",
+      "eventId": "7834fc60b299be59ba49d4694b1be9d9",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:12:23.634Z"
+      },
+      "sampledAt": 1797768741
+    },
+    {
+      "bootId": "25a0db2e13a13fbc51e4b0c5535e8897",
+      "eventId": "8c29024972c50421e75cc56f43de5e48",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:12:32.780Z"
+      },
+      "sampledAt": 1797768751
+    },
+    {
+      "bootId": "25a0db2e13a13fbc51e4b0c5535e8897",
+      "eventId": "8c74ab440efa769abcdb6708d297f3b1",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:12:44.058Z"
+      },
+      "sampledAt": 1797768761
+    },
+    {
+      "bootId": "25a0db2e13a13fbc51e4b0c5535e8897",
+      "eventId": "e118369cea26c18ce4ccce8c70553c53",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:12:53.265Z"
+      },
+      "sampledAt": 1797768771
+    },
+    {
+      "bootId": "25a0db2e13a13fbc51e4b0c5535e8897",
+      "eventId": "64552d375eac06fd8efc12dcd4a52e25",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:13:02.484Z"
+      },
+      "sampledAt": 1797768781
+    },
+    {
+      "bootId": "84fa50d2b0e763857842b1d6b8d58905",
+      "eventId": "20beab17e180413a5cba524d16841fe4",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:15:06.012Z"
+      }
+    },
+    {
+      "bootId": "84fa50d2b0e763857842b1d6b8d58905",
+      "eventId": "e9c6f83e40da2df0250662db159b6f56",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:15:14.526Z"
+      },
+      "sampledAt": 1797768911
+    },
+    {
+      "bootId": "84fa50d2b0e763857842b1d6b8d58905",
+      "eventId": "d487a159eddb149781db86101e1aefba",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:15:23.591Z"
+      },
+      "sampledAt": 1797768921
+    },
+    {
+      "bootId": "f8b2fbaf4c11275c912cc2191011d9b8",
+      "eventId": "b0687019d2e5f8c4f4e156646be3133a",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:16:25.472Z"
+      }
+    },
+    {
+      "bootId": "f8b2fbaf4c11275c912cc2191011d9b8",
+      "eventId": "91146073266fce2e6668a3379f653f83",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:16:54.885Z"
+      },
+      "sampledAt": 1797768991
+    },
+    {
+      "bootId": "f8b2fbaf4c11275c912cc2191011d9b8",
+      "eventId": "5584457ae42b0bdd93ad046b0d240ebb",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:16:57.996Z"
+      },
+      "sampledAt": 1797769001
+    },
+    {
+      "bootId": "f8b2fbaf4c11275c912cc2191011d9b8",
+      "eventId": "04773fd8f7febe002423893cd59f432a",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:16:59.402Z"
+      },
+      "sampledAt": 1797769011
+    },
+    {
+      "bootId": "f8b2fbaf4c11275c912cc2191011d9b8",
+      "eventId": "580cdd832710e021d242e60fc5f3d263",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:17:02.271Z"
+      },
+      "sampledAt": 1797769021
+    },
+    {
+      "bootId": "f8b2fbaf4c11275c912cc2191011d9b8",
+      "eventId": "c29152a80fde9f6c6fe2e924dc4049a1",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:17:11.624Z"
+      },
+      "sampledAt": 1797769029
+    },
+    {
+      "bootId": "f8b2fbaf4c11275c912cc2191011d9b8",
+      "eventId": "9b24809f303a1b932c2d708ec3e25d1e",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:17:13.182Z"
+      },
+      "sampledAt": 1797769031
+    },
+    {
+      "bootId": "f8b2fbaf4c11275c912cc2191011d9b8",
+      "eventId": "7140a0dcdf4ff1df6136993ae7d712dc",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:17:23.363Z"
+      },
+      "sampledAt": 1797769041
+    },
+    {
+      "bootId": "f8b2fbaf4c11275c912cc2191011d9b8",
+      "eventId": "0083074b9dbd7a13101070b7119ddc4d",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:17:44.265Z"
+      },
+      "sampledAt": 1797769051
+    },
+    {
+      "bootId": "f8b2fbaf4c11275c912cc2191011d9b8",
+      "eventId": "870f736f9de485beb0027de6e275e327",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:17:45.554Z"
+      },
+      "sampledAt": 1797769061
+    },
+    {
+      "bootId": "f8b2fbaf4c11275c912cc2191011d9b8",
+      "eventId": "93273c651a219e6be8e0a8bcc881a40a",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:17:52.649Z"
+      },
+      "sampledAt": 1797769071
+    },
+    {
+      "bootId": "f8b2fbaf4c11275c912cc2191011d9b8",
+      "eventId": "52a1ed797f8c0308f85f5cf43a7b34c0",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:18:03.757Z"
+      },
+      "sampledAt": 1797769081
+    },
+    {
+      "bootId": "f8b2fbaf4c11275c912cc2191011d9b8",
+      "eventId": "7a9dca3e6e42da4627d9ae75aee0076f",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:18:13.121Z"
+      },
+      "sampledAt": 1797769091
+    },
+    {
+      "bootId": "f8b2fbaf4c11275c912cc2191011d9b8",
+      "eventId": "d16951395ba7ee0a0bc2ae7789bac4e7",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:18:23.948Z"
+      },
+      "sampledAt": 1797769101
+    },
+    {
+      "bootId": "f8b2fbaf4c11275c912cc2191011d9b8",
+      "eventId": "4540fbe285abb4387bbd0bfdcfaa59a4",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:18:33.458Z"
+      },
+      "sampledAt": 1797769111
+    },
+    {
+      "bootId": "f8b2fbaf4c11275c912cc2191011d9b8",
+      "eventId": "10a7eb9deba54876f7615bffe79f9dda",
+      "nodeId": "esp32-d01de2f4e9d4",
+      "receivedAt": {
+        "$date": "2026-12-20T12:18:43.523Z"
+      },
+      "sampledAt": 1797769121
+    }
+  ]
+}

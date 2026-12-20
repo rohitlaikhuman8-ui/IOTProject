@@ -15,6 +15,7 @@ p.add_argument('--known-good',required=True,help='Exact currently confirmed imag
 p.add_argument('--known-good-sha256',default='5b4bef9684908a5085a9e23f904b2fc8207ea36a3c9031b215822f7c15cf6647')
 p.add_argument('--baseline',required=True,help='Acknowledged pre-install capture directory')
 p.add_argument('--output',required=True,help='NEW directory under ignored work/')
+p.add_argument('--verify-staged',action='store_true',help='Resume a fully written image: skip application writes, but require full target/current-image and metadata verification before selection')
 a=p.parse_args()
 workspace=Path(__file__).resolve().parent.parent
 root=Path(a.output).resolve()
@@ -62,7 +63,8 @@ resumed=False
 try:
  boot=read('before');entries,active=layout(boot);address=0x10000+active['slot']*0x140000;target=0x10000+(1-active['slot'])*0x140000
  run(['verify_flash',hex(address),str(known)],'confirmed-production-verify');print('Node 1 MAC, layout and confirmed production slot verified',flush=True)
- for off in range(0,len(data),0x40000):
+ if a.verify_staged:print('Verifying already staged image; application writes skipped, all activation gates retained',flush=True)
+ for off in (() if a.verify_staged else range(0,len(data),0x40000)):
   part=root/f'image-{off:08x}.bin';part.write_bytes(data[off:off+0x40000]);print('Writing inactive section '+hex(target+off),flush=True)
   for attempt in range(2):
    try:assert 'Hash of data verified.' in run(['write_flash','-z',hex(target+off),str(part)],f'write-{off:08x}-{attempt}');break

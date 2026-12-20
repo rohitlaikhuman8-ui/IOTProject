@@ -5,6 +5,21 @@ from fleet_hardware import NODES, registered_node, require_installation_ready
 
 
 class SupportTests(unittest.TestCase):
+    def test_restore_refreshes_network_list_before_reconnect(self):
+        elapsed, calls, connected = [0], [], [False]
+        def net(*args):
+            calls.append(args)
+            if args[:2] == ('show','networks'):
+                return SimpleNamespace(returncode=0,stdout='Network is visible')
+            if args[0] == 'connect':
+                connected[0] = any(call[:2] == ('show','networks') for call in calls)
+            body='Name : Wi-Fi\nState : connected\nSSID : Original\nProfile : Original' if connected[0] else 'State : disconnected'
+            return SimpleNamespace(returncode=0 if connected[0] else 1,stdout=body)
+        ok, attempts=restore_wifi(net,{'interface':'Wi-Fi','ssid':'Original','profile':'Original'},
+                                 clock=lambda:elapsed[0],sleep=lambda n:elapsed.__setitem__(0,elapsed[0]+n))
+        self.assertTrue(ok)
+        self.assertEqual(attempts[0]['networkListRefreshReturncode'],0)
+
     def test_missing_sensor_and_unhealthy_current_status_block_installation(self):
         node='esp32-7839a3f4e9d4'
         good={'nodeId':node,'sensorAddress':0x53,'storageReady':True,'wifiConnected':True,'pendingVerification':False,

@@ -6,7 +6,7 @@ The operator authorized updating Nodes2–4 individually after [Node1 acceptance
 | --- | --- | --- | --- |
 | Node1 | esp32-d01de2f4e9d4 | n1-20261125-v1 | Node1/V12 passed two ten-cycle batches across restart and final cloud checks |
 | Node2 | esp32-7839a3f4e9d4 | n2-20261126-v2 | V13 controlled bench passed twice across restart, normal logging/Atlas verified; earlier uncontrolled-load failures remain open |
-| Node3 | esp32-986aa3f4e9d4 | n3-20261126-v1 | Identified on COM8; sensor/calibration ready, isolated baseline captured; V13 staging in progress |
+| Node3 | esp32-986aa3f4e9d4 | n3-20261126-v1 | V13 controlled bench passed across restarts; cleanup regression corrected; final normal logging/Atlas verified |
 | Node4 | esp32-3013a5f4e9d4 | n4-20261126-v1 | Waiting for its individual USB session |
 
 ## Guarded tools
@@ -110,3 +110,25 @@ Evidence: [controlled batch1](acceptance/node2-v12-2026-12-20/controlled-batch1.
 With several boards connected, COM5 remained Node2. The target-specific observer stopped on identity mismatch without issuing a maintenance command. Read-only identification then found Node1 on COM6 and Node3 on COM8. Node3 was running `1b42219bcad75930aef5550f9c83df82add388cf`, with ADXL345 address83, expected calibration `n3-20261126-v1`, healthy Wi-Fi/storage and zero pending. All subsequent Node3 commands explicitly use COM8.
 
 The first legacy baseline download was incomplete (19,165bytes received,89,500more expected), so it was rejected and no flash write followed. Capture now retries truncated HTTP responses with the same bounded route/DHCP checks as acceptance, and supports `--manual-isolation` through the shared local prompt. The next operator-isolated full-export baseline passed:256unique records, thirty protected timestamped IDs, acknowledged checkpoint, exact HTTP length, restored laptop network and removed temporary profile. The confirmed published1b image SHA256 is `5b4bef9684908a5085a9e23f904b2fc8207ea36a3c9031b215822f7c15cf6647`; this is the expected current image for Node3 staging.
+
+The exact shared `fleet-storage-diagnostic-v13` image was verified against its SHA256 and installed in Node3's inactive slot. Node3's own MAC/layout, fresh sensor/storage/network/calibration status and current confirmed1b image were checked first; whole-image verification, preserved confirmed-slot verification and unchanged boot/NVS/partition metadata checks passed before activation. No BOOT-button action was needed. Runtime identity remains Node3 because the firmware derives it from that board's MAC; reusing the same image does not reuse Node2's identity, credentials or calibration.
+
+Observed USB mapping at this checkpoint: Node1=COM6, Node2=COM5, Node3=COM8. Port names can change after reconnecting; always read the actual Node ID before maintenance, rather than assuming COM5 is the selected board.
+
+V13 opened startup setup, detected the ADXL345 at0x53, rejoined saved Wi-Fi, retained `n3-20261126-v1`, boot-confirmed and reached zero pending. The first manually isolated ten-cycle batch passed complete responses, manifest TLS and telemetry, aborted-client recovery, exact pre-install protected-record hashes, journal256valid/zero invalid, zero allocation failures/reserve misses and laptop-network cleanup. The original baseline is carried unchanged into the explicit restart repeat.
+
+Evidence so far: [baseline metadata](acceptance/node3-v13-2026-12-20/baseline.json), [complete baseline](acceptance/node3-v13-2026-12-20/baseline.ndjson), [rejected truncated capture](acceptance/node3-v13-2026-12-20/truncated-capture.json), [fresh preflight](acceptance/node3-v13-2026-12-20/preflight.json), [verified install](acceptance/node3-v13-2026-12-20/install.json), [boot observation](acceptance/node3-v13-2026-12-20/boot.json), [first passing batch](acceptance/node3-v13-2026-12-20/batch1.json), and [complete after-export](acceptance/node3-v13-2026-12-20/batch1-after.ndjson).
+
+### Node3 Windows restoration failure and correction
+
+The second batch completed all ten device cycles, both complete exports, exact protected-record checks, manifest TLS/telemetry, client abort and journal256valid/zero invalid, with zero allocation failures/reserve misses. Its overall result nevertheless failed because Windows reported the original Airtel_2G profile unavailable during cleanup. The temporary profile was removed and the UART reader stopped; Windows connected to Sensor Testing instead. The [failed cleanup result](acceptance/node3-v13-2026-12-20/batch2-cleanup-failed.json) and [complete after-export](acceptance/node3-v13-2026-12-20/batch2-cleanup-failed-after.ndjson) remain unchanged.
+
+Refreshing the available-network list with `netsh wlan show networks mode=bssid` made Airtel_2G visible, and the following reconnect succeeded. The restoration helper now refreshes that list before each bounded reconnect attempt and records only the refresh return code, not unrelated nearby networks. Twelve helper tests pass, including a regression case where reconnect cannot succeed until the list is refreshed. Future runs also record the original IPv4 prefix explicitly. Node3's firmware is unchanged; an explicit restart and repeat test are being used to verify corrected cleanup as well as the device gates.
+
+### Node3 completed controlled result
+
+The repeated ten-cycle test after the restoration fix passed every device and cleanup gate, including reconnection to the original Airtel_2G profile and its original IPv4 subnet. Together with the first passing run this provides two complete accepted batches across restarts. The intervening cleanup-failed run remains archived; it is not silently relabeled as passed. All accepted journal scans found256valid/zero invalid records, with zero allocation failures/reserve misses and stack margins above2048bytes. The same thirty pre-install records survived the update and all restarts byte-for-byte.
+
+Setup was closed with saved settings retained. Final USB observation passed a zero queue checkpoint followed by sixty seconds of fresh cloud status and at most two pending records. Atlas at22:42:58IST showed confirmed V13 in `running` mode, zero pending,256local records, healthy sensor/storage, synchronized time and calibration `n3-20261126-v1`. All thirty protected event IDs were present exactly once in Atlas. Node3 is left logging normally on COM8.
+
+Evidence: [passing repeat after cleanup fix](acceptance/node3-v13-2026-12-20/batch2-fixed.json), [restart observation](acceptance/node3-v13-2026-12-20/cleanup-fixed-boot.json), [complete after-export](acceptance/node3-v13-2026-12-20/batch2-fixed-after.ndjson), [independent retention proof](acceptance/node3-v13-2026-12-20/retention-proof.json), [final USB/cloud observation](acceptance/node3-v13-2026-12-20/final-cloud.json), [final Atlas state](acceptance/node3-v13-2026-12-20/final-atlas.json), and [thirty unique Atlas matches](acceptance/node3-v13-2026-12-20/atlas-events.json).

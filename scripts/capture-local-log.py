@@ -133,6 +133,7 @@ original_prefix = re.search(r'Subnet Prefix:\s*([0-9./]+)', original_address)
 if not original_prefix:
     raise RuntimeError('Original Wi-Fi has no IPv4 subnet')
 original_prefix = original_prefix[1]
+metadata['originalIpv4Prefix'] = original_prefix
 if not original_ssid or not original_profile:
     raise RuntimeError('A connected original Wi-Fi profile is required for restoration')
 metadata['originalWifiSSID'] = original_ssid

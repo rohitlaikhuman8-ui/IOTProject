@@ -83,6 +83,7 @@ original_ipv4 = subprocess.run(['netsh','interface','ipv4','show','addresses','n
 original_prefix = re.search(r'Subnet Prefix:\s*([0-9./]+)', original_ipv4)
 assert original_prefix, 'Original network needs an IPv4 route before testing'
 original_prefix = original_prefix[1]
+e['originalIpv4Prefix'] = original_prefix
 
 def run_network(args, timeout):
     return subprocess.run(args, capture_output=True, text=True, timeout=timeout)

@@ -118,9 +118,13 @@ def restore_wifi(net, original, *, timeout=60, clock=time.monotonic, sleep=time.
                 current['profile'] == original['profile']):
             return True, attempts
         if clock() >= next_connect:
+            # Windows can retain the setup AP's stale available-network list.
+            # Refresh it before asking WLAN AutoConfig to reconnect elsewhere.
+            scanned = net('show', 'networks', 'mode=bssid', 'interface=' + interface)
             reply = net('connect', 'name=' + original['profile'],
                         'ssid=' + original['ssid'], 'interface=' + interface)
-            attempts.append({'returncode': reply.returncode, 'message': reply.stdout.strip()})
+            attempts.append({'returncode': reply.returncode, 'message': reply.stdout.strip(),
+                             'networkListRefreshReturncode': scanned.returncode})
             next_connect = clock() + 15
         sleep(1)
     return False, attempts

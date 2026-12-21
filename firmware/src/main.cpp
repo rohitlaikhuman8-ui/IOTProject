@@ -734,6 +734,13 @@ std::vector<String> logPaths;
 std::vector<size_t> logSizes;
 bool logIndexLoaded = false;
 bool logDirectoriesReady = false;
+// Fixed storage, not a per-request heap reservation. Cache only routine ten-row
+// refreshes; larger/full exports continue streaming one committed file at a time.
+std::array<char, 10 * 1025 + 2> portalLogCache{};
+std::array<size_t, 10> portalLogCacheEnds{};
+size_t portalLogCacheCount = 0;
+uint32_t logMutation = 0, portalLogCacheMutation = UINT32_MAX;
+uint32_t portalLogCacheHits = 0, portalLogCacheBuilds = 0;
 
 const char *recordName(const String &path) {
   const char *slash = strrchr(path.c_str(), '/');
@@ -809,6 +816,7 @@ void forgetLogPath(const String &path) {
     if (logPaths[i] == path) {
       logPaths.erase(logPaths.begin() + i);
       logSizes.erase(logSizes.begin() + i);
+      ++logMutation;
       return;
     }
   }
@@ -896,6 +904,7 @@ void saveSample(const char *kind = "sample", float movementDelta = 0) {
   } else {
     logPaths.push_back(String(path));
     logSizes.push_back(line.length());
+    ++logMutation;
     Serial.printf("%s committed: x=%.4f y=%.4f z=%.4f magnitude=%.4f m/s2 %s\n", kind, x, y, z, event["value"].as<float>(), timeInIst(now).c_str());
   }
 }
@@ -984,6 +993,8 @@ void serviceSerial() {
       JsonDocument status;
       status["nodeId"] = nodeId;
       status["version"] = FLEET_VERSION;
+      status["portalCacheHits"] = portalLogCacheHits;
+      status["portalCacheBuilds"] = portalLogCacheBuilds;
       calibrationView(status["calibration"].to<JsonObject>());
       status["storageReady"] = storageReady;
       status["sensorAddress"] = sensorAddress;
@@ -1286,8 +1297,28 @@ void exportLog() {
   Serial.printf("Log export %s: %u/%u bytes in %lu ms\n", complete && sent == totalBytes ? "complete" : "canceled", sent, totalBytes, millis() - started);
 }
 
+void sendCachedRecentLogs(size_t maximum) {
+  size_t count = std::min(maximum, portalLogCacheCount);
+  size_t length = count ? portalLogCacheEnds[count - 1] : 1;
+  portal.sendHeader("Cache-Control", "no-store");
+  portal.setContentLength(length + 1);
+  portal.send(200, "application/json", "");
+  WiFiClient peer = portal.client();
+  peer.setNoDelay(false);
+  if (peer.write(reinterpret_cast<const uint8_t *>(portalLogCache.data()), length) != length ||
+      peer.write(reinterpret_cast<const uint8_t *>("]"), 1) != 1) peer.stop();
+}
+
 void sendRecentLogs(size_t maximum = 30) {
   if (otaActive) { portal.send(503, "text/plain", "Firmware update in progress. Retry shortly."); return; }
+  bool cacheMode = maximum <= portalLogCacheEnds.size();
+  if (cacheMode && portalLogCacheMutation == logMutation) {
+    TransportBudget budget;
+    if (!budget.acquired || otaActive.load()) { portal.send(503); return; }
+    ++portalLogCacheHits;
+    sendCachedRecentLogs(maximum);
+    return;
+  }
   if (!portalReadAllowed()) return;
   PortalReadWindow window;
   TransportBudget budget;
@@ -1304,11 +1335,41 @@ void sendRecentLogs(size_t maximum = 30) {
     std::sort(paths.begin(), paths.begin() + logPaths.size(), [](size_t a, size_t b) {
       return recordSequence(logPaths[a]) > recordSequence(logPaths[b]);
     });
-    count = std::min(logPaths.size(), std::min(maximum, sizes.size()));
+    count = std::min(logPaths.size(), cacheMode ? portalLogCacheEnds.size() : std::min(maximum, sizes.size()));
     for (size_t i = 0; i < count; ++i) {
       sizes[i] = logSizes[paths[i]];
       bytes += sizes[i] + (i ? 1 : 0);
     }
+  }
+  if (cacheMode) {
+    size_t written = 1;
+    portalLogCache[0] = '[';
+    for (size_t i = 0; i < count; ++i) {
+      String line;
+      {
+        FilesystemLock lock;
+        File file = LittleFS.open(logPaths[paths[i]]);
+        line = readCommittedRecord(file);
+      }
+      JsonDocument record;
+      if (!line.length() || line.length() != sizes[i] || deserializeJson(record, line) ||
+          written + line.length() + (i ? 1 : 0) > portalLogCache.size()) {
+        portalLogCacheMutation = UINT32_MAX;
+        portal.send(503, "text/plain", "Recent record could not be read completely");
+        return;
+      }
+      if (i) portalLogCache[written++] = ',';
+      memcpy(portalLogCache.data() + written, line.c_str(), line.length());
+      written += line.length();
+      portalLogCacheEnds[i] = written;
+      esp_task_wdt_reset();
+      vTaskDelay(pdMS_TO_TICKS(1));
+    }
+    portalLogCacheCount = count;
+    portalLogCacheMutation = logMutation;
+    ++portalLogCacheBuilds;
+    sendCachedRecentLogs(maximum);
+    return;
   }
   portal.sendHeader("Cache-Control", "no-store");
   portal.setContentLength(bytes);

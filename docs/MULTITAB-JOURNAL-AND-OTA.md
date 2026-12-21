@@ -141,3 +141,89 @@ because normal bounded-log rotation can expire old records. Keep the earlier
 baseline and incomplete attempt unchanged; a new baseline does not demonstrate
 retention across the earlier installation or the pause. Within each accepted
 test/restart pair, use the same protected IDs and exact hashes throughout.
+
+## Node 4 concurrency investigation after USB reconnection
+
+Node 4 was positively identified on COM5 after the operator reused Node 3's
+working cable. Sensor address 0x53, saved calibration, confirmed V14, Wi-Fi and
+cloud reporting were healthy. The separate-process prompt worked without the
+earlier native Tcl crash.
+
+Four [incomplete V14 attempts](acceptance/node4-concurrent-v14-2026-12-21/incomplete-attempts.json)
+remain archived with full evidence in that directory. The script initially
+retried busy responses faster than the page; it now uses the page's minimum
+five-second delay. It also records and bounds transient TCP retries, and can
+renew the setup window after fresh USB identity checks. One attempt expired
+the old 15-minute portal window; all attempts restored the laptop's network.
+
+Importantly, the fresh-window run still showed client starvation: two concurrent
+clients received no complete recent-log response. Its foreground ten cycles,
+protected hashes and journal 256-valid/zero-invalid scan passed with zero
+observed allocation/reserve failures, but the overall concurrency result failed.
+This is retained as a real availability issue, not waived by increasing retries.
+
+### V16 cache candidate
+
+Routine requests for one to ten records use a fixed 10,252-byte RAM buffer and
+ten record boundaries. The first read validates committed files; later reads
+avoid flash work and bypass the heavy-read cooldown. Successful commits and
+index removal invalidate the cache. Cached responses still acquire the transport
+budget; certificate verification and journal failure gates are unchanged.
+Thirty-record and full downloads continue streaming. Status exposes cache hit
+and build counts so acceptance can verify both reuse and invalidation.
+
+The seed candidate is `fleet-portal-cache-v16`, 1,246,496 bytes, SHA256
+`57aec85269cdaa4c0b352c08db0dd179b76cdbb515a283b6c85f0ad34e630257`.
+Its source hash is `6ccf5619700c4b22724ffc18c357a701254bd1cc4e9fdff4315c8501e767af06`.
+It includes the isolated RAM-only OTA fixture selector and a controlled TLS-close
+test hook; neither changes saved settings or the shared manifest. The latter
+exercises download abortion after actual inactive-slot writes, not physical
+write-interruption or brownout behavior. Hardware acceptance is pending.
+
+### V16 Node 4 results
+
+Node 4's inactive-slot installation preserved the confirmed V14 image and
+boot/NVS/partition metadata. V16 confirmed healthy boot with unchanged calibration
+and cloud uploads. The first prompt attempt timed out; no acceptance is claimed
+for it. The next run passed all firmware gates, but the full attempt failed
+laptop cleanup because the original WLAN was temporarily absent from Windows'
+available-network cache. Its evidence remains unchanged. Separate recovery
+verified Airtel_2G and the original subnet. The restore helper now lets the
+asynchronous scan settle before connecting; sixteen helper tests pass.
+
+After an identity-checked USB restart, the second ten-cycle run passed completely:
+all three concurrent clients received at least two complete ten-record responses,
+with no transport resets or fatal errors; cache hit/invalidation probes passed;
+the journal had 256 valid/zero invalid entries; allocation and TLS reserve failure
+counters stayed zero, including a fresh post-scan status. Each background client
+also received 503 busy responses and retried; this is not a claim that every
+request succeeds immediately. Original WLAN/profile/subnet restoration and
+temporary-profile removal passed.
+
+The [retention proof](acceptance/node4-cache-v16-2026-12-21/retention-proof.json)
+shows all thirty pre-install protected records remained byte-identical after
+both firmware-gate runs and the intervening restart. That directory contains
+installation, boot, incomplete/cleanup-recovery and complete-pass evidence plus
+raw NDJSON. The first run remains incomplete overall; twenty firmware cycles
+and the later complete run must not be described as two clean overall passes.
+
+## Scoped OTA work
+
+`prepare-ota-fixtures.py` verifies two credential-free image builds and creates
+per-node wrong-target, wrong-length, interrupted, wrong-hash, success and rollback
+manifests in a separate `codex/ota-acceptance-assets` branch. It never publishes
+or changes the fleet manifest itself. `test-scoped-https-ota.py` requires live USB
+identity/calibration/current-image checks before scheduling a single RAM-only
+fixture, then requires actual rejection or boot/confirmation evidence, cloud
+recovery, a valid journal and a fresh post-scan memory check. These OTA cases are
+not yet accepted; their results will be recorded individually.
+
+Healthy target test version: `c4e91948d86c3025731e07f77914d0b57771898f`,
+1,246,512 bytes, SHA256
+`89514cb5b808b143898fe05874ac8cc47c182dbef1ca9523ff5404c3389ec211`.
+Rollback test version: `9124b2da52cbc0ffce52afe56f49ef2b28f8bcdd`,
+1,246,320 bytes, SHA256
+`11b8acf21778eaebf3fcc25330d1ecdab968c8db3761b7b01ed55624b7ac8a58`.
+These forty-character identifiers derive from the source snapshot/test role;
+they are not Git commit IDs. Only the rollback image withholds confirmation;
+the normal three-minute timeout and retained confirmed slot perform recovery.

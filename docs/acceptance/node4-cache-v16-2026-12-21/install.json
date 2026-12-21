@@ -1,0 +1,36 @@
+{
+  "nodeId": "esp32-3013a5f4e9d4",
+  "previousEntries": [
+    {
+      "sector": 0,
+      "sequence": 5,
+      "state": 2,
+      "crcValid": true,
+      "slot": 0
+    },
+    {
+      "sector": 1,
+      "sequence": 4,
+      "state": 2,
+      "crcValid": true,
+      "slot": 1
+    }
+  ],
+  "previousActive": {
+    "sector": 0,
+    "sequence": 5,
+    "state": 2,
+    "crcValid": true,
+    "slot": 0
+  },
+  "targetAddress": 1376256,
+  "newSequence": 6,
+  "state": "NEW",
+  "imageBytes": 1246496,
+  "imageSha256": "57aec85269cdaa4c0b352c08db0dd179b76cdbb515a283b6c85f0ad34e630257",
+  "knownGoodPreserved": true,
+  "knownGoodSha256": "ff9b947cc85d7ef7779b84b1f86c56cabe5cede429fab2c75cf60ea485929986",
+  "bootNvsPartitionMetadataUnchangedDuringStage": true,
+  "filesystemWrites": "none; retained logs exported separately",
+  "selectionWriteVerified": true
+}

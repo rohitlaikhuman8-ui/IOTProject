@@ -1,0 +1,19 @@
+{
+  "scope": "Earlier incomplete attempts retained; not accepted runs",
+  "nodeId": "esp32-3013a5f4e9d4",
+  "unchangedFirmware": "fleet-portal-journal-v14",
+  "attempts": [
+    {
+      "label": "busy-retries-exhausted",
+      "failure": "Main client exhausted eight 503 retries; background script retried faster than page; no observed allocation failure"
+    },
+    {
+      "label": "tcp-client-recovery-missing",
+      "failure": "Ten main cycles, protected hashes and journal 256/0 passed, but two background clients stopped on TCP reset instead of retrying"
+    },
+    {
+      "label": "expired-portal-window",
+      "failure": "Existing setup window expired mid-run; no complete acceptance claimed"
+    }
+  ]
+}

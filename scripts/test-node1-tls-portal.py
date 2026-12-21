@@ -37,6 +37,9 @@ p.add_argument('--wait-for-isolation', action='store_true', help='After AP join,
 p.add_argument('--manual-isolation', action='store_true', help='Show a local operator prompt after AP join; works while chat has no Internet')
 p.add_argument('--concurrent-clients', type=int, choices=[0, 3], default=0,
                help='Add three independent visible-page clients during streaming and journal scans')
+p.add_argument('--renew-portal-window', action='store_true',
+               help='After USB identity checks, close/reopen only the test AP to get a fresh 15-minute window')
+p.add_argument('--require-log-cache', action='store_true', help='Verify cached reads and invalidation after one real committed sample')
 a = p.parse_args()
 if not 4 <= a.cycles <= 60:
     p.error('Use 4ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“60 cycles')
@@ -114,7 +117,7 @@ def ap_route_ready():
 
 
 def command(value):
-    assert value in ('status', 'ota-check', 'storage-check')
+    assert value in ('status', 'ota-check', 'storage-check', 'portal', 'portal-close', 'sample')
     with write_lock:
         port.write(('\n' + value + '\n').encode())
 
@@ -237,7 +240,8 @@ def export(label):
 def page_client(index):
     """Separate connections, bounded retries; no browser or Wi-Fi automation here."""
     client = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    result = {'client': index, 'successes': 0, 'busyResponses': 0, 'errors': []}
+    result = {'client': index, 'successes': 0, 'busyResponses': 0, 'errors': [],
+              'transportRetries': [], 'consecutiveTransportFailures': 0}
     client_results.append(result)
     clients_stop.wait(index * .7)
     while not clients_stop.is_set():
@@ -252,13 +256,28 @@ def page_client(index):
                     else:
                         assert len(value) == 10 and all(row['nodeId'] == node for row in value)
                         result['successes'] += 1
+                        result['consecutiveTransportFailures'] = 0
             clients_stop.wait(5)
         except urllib.error.HTTPError as error:
             if error.code != 503:
                 result['errors'].append(str(error))
                 return
             result['busyResponses'] += 1
-            clients_stop.wait(2 + index * .3)
+            # Match createPortalPoller's minimum five-second busy backoff.
+            # A small per-client offset prevents deterministic lock-step retries.
+            try:
+                delay = max(5, min(60, float(error.headers.get('Retry-After', '0'))))
+            except ValueError:
+                delay = 5
+            clients_stop.wait(delay + index * .3)
+        except (urllib.error.URLError, ConnectionResetError, http.client.IncompleteRead, TimeoutError) as error:
+            result['transportRetries'].append({'hostEpoch': time.time(), 'path': path,
+                                               'error': type(error).__name__ + ': ' + str(error)})
+            result['consecutiveTransportFailures'] += 1
+            if result['consecutiveTransportFailures'] >= 3:
+                result['errors'].append('Three consecutive transport failures without a complete log response')
+                return
+            clients_stop.wait(5 + index * .3)
         except BaseException as error:
             result['errors'].append(type(error).__name__ + ': ' + str(error))
             return
@@ -277,7 +296,18 @@ try:
         time.sleep(.1)
     assert e['states'], 'No complete identity status'
     first = e['states'][-1]['status']
-    assert first['portalActive'] and not first['pendingVerification'] and first['wifiConnected']
+    assert not first['pendingVerification'] and first['wifiConnected']
+    if a.renew_portal_window:
+        for operation, expected in (('portal-close', False), ('portal', True)):
+            issued = time.time()
+            command(operation)
+            deadline = time.monotonic() + 30
+            while not any(row['hostEpoch'] >= issued and row['status']['portalActive'] == expected for row in e['states']):
+                healthy_reader()
+                assert time.monotonic() < deadline, 'Portal window renewal not verified'
+                time.sleep(.1)
+        e['portalWindowRenewedAfterIdentityCheck'] = True
+    assert e['states'][-1]['status']['portalActive']
     name, password = escape(key['ssid']), escape(key['password'])
     profile_file.write_text('<?xml version="1.0"?><WLANProfile xmlns="http://www.microsoft.com/networking/WLAN/profile/v1"><name>' + profile_name + '</name><SSIDConfig><SSID><name>' + name + '</name></SSID></SSIDConfig><connectionType>ESS</connectionType><connectionMode>auto</connectionMode><autoSwitch>false</autoSwitch><MSM><security><authEncryption><authentication>WPA2PSK</authentication><encryption>AES</encryption><useOneX>false</useOneX></authEncryption><sharedKey><keyType>passPhrase</keyType><protected>false</protected><keyMaterial>' + password + '</keyMaterial></sharedKey></security></MSM></WLANProfile>', encoding='utf-8')
     assert net('add', 'profile', 'filename=' + str(profile_file.resolve()), 'user=current').returncode == 0
@@ -314,6 +344,23 @@ try:
     settings.pop('token', None)
     e['settings'] = settings
     assert settings['node'] == node and settings['version'] == a.version
+    if a.require_log_cache:
+        assert 'portalCacheHits' in first and 'portalCacheBuilds' in first, 'Cache diagnostics unavailable'
+        old_rows = json.loads(get('/logs?limit=10'))
+        assert len(old_rows) == 10
+        # Periodic acquisition remains active; it may legitimately refresh the
+        # cache between requests. Never mistake a newly committed row for stale data.
+        old_rows = json.loads(get('/logs?limit=10'))
+        assert len(old_rows) == 10
+        command('sample')
+        deadline = time.monotonic() + 20
+        while True:
+            new_rows = json.loads(get('/logs?limit=10'))
+            if new_rows[0]['eventId'] != old_rows[0]['eventId']:
+                break
+            assert time.monotonic() < deadline, 'Cache did not invalidate after committing a sample'
+            time.sleep(.5)
+        e['cacheInvalidationProbe'] = {'previousNewestId': old_rows[0]['eventId'], 'newestId': new_rows[0]['eventId']}
     if a.concurrent_clients:
         for invalid in ('0', '31', '-1', 'abc', '100', ''):
             try:
@@ -397,6 +444,21 @@ try:
     diagnostic_pending.clear()
     assert e['diagnostics'] and e['diagnostics'][-1]['records'] == e['diagnostics'][-1]['valid'] == 256
     assert e['diagnostics'][-1]['invalid'] == 0
+    checked_at = e['diagnostics'][-1]['hostEpoch']
+    command('status')
+    deadline = time.monotonic() + 20
+    while not any(row['hostEpoch'] > checked_at for row in e['states']):
+        healthy_reader()
+        assert time.monotonic() < deadline, 'No fresh status after journal scan'
+        time.sleep(.1)
+    final_status = e['states'][-1]['status']
+    assert final_status['allocationFailures'] == final_status['tlsRecordMisses'] == 0, 'Post-journal memory gate failed'
+    recovery_deadline = time.monotonic() + 60
+    while any(row['successes'] < 2 or row['consecutiveTransportFailures'] for row in client_results):
+        healthy_reader()
+        assert not any(row['errors'] for row in client_results), 'Concurrent client exhausted recovery'
+        assert time.monotonic() < recovery_deadline, 'Concurrent client did not recover before deadline'
+        time.sleep(.25)
     clients_stop.set()
     for client in clients:
         client.join(65)
@@ -407,6 +469,8 @@ try:
     assert any('OTA canary: stable fleet version inspected' in x['text'] for x in e['messages']), 'Successful OTA manifest TLS probe required'
     assert any('Telemetry HTTP 200' in x['text'] for x in e['messages']), 'Successful telemetry during test required'
     assert not any('0x7F00' in x['text'] for x in e['messages'])
+    if a.require_log_cache:
+        assert max(row['status']['portalCacheHits'] for row in e['states']) > first['portalCacheHits'], 'No observed cache hits'
     e['result'] = 'PASS: streaming portal/OTA manifest TLS/client abort, exact tracked records and valid journal; zero observed allocation failures'
 except BaseException as error:
     e['result'] = 'INCOMPLETE OR FAIL: ' + type(error).__name__ + ': ' + str(error)

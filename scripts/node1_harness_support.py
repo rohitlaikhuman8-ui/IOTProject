@@ -147,10 +147,14 @@ def restore_wifi(net, original, *, timeout=60, clock=time.monotonic, sleep=time.
             # Windows can retain the setup AP's stale available-network list.
             # Refresh it before asking WLAN AutoConfig to reconnect elsewhere.
             scanned = net('show', 'networks', 'mode=bssid', 'interface=' + interface)
+            # The query triggers an asynchronous Intel/WLAN scan. Connecting
+            # immediately can still use the setup AP's stale BSS list.
+            sleep(3)
             reply = net('connect', 'name=' + original['profile'],
                         'ssid=' + original['ssid'], 'interface=' + interface)
             attempts.append({'returncode': reply.returncode, 'message': reply.stdout.strip(),
-                             'networkListRefreshReturncode': scanned.returncode})
+                             'networkListRefreshReturncode': scanned.returncode,
+                             'scanSettleSeconds': 3})
             next_connect = clock() + 15
         sleep(1)
     return False, attempts

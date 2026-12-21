@@ -7,6 +7,21 @@ from node1_harness_support import manual_browser_isolation
 
 
 class SupportTests(unittest.TestCase):
+    def test_restore_waits_for_asynchronous_scan_before_connect(self):
+        elapsed, scanned_at, connected = [0], [None], [False]
+        def net(*args):
+            if args[:2] == ('show', 'networks'):
+                scanned_at[0] = elapsed[0]
+            if args[0] == 'connect':
+                connected[0] = scanned_at[0] is not None and elapsed[0] - scanned_at[0] >= 3
+            body = 'Name : Wi-Fi\nState : connected\nSSID : Original\nProfile : Original' if connected[0] else 'State : disconnected'
+            return SimpleNamespace(returncode=0 if connected[0] or args[0] != 'connect' else 1, stdout=body)
+        ok, attempts = restore_wifi(net, {'interface':'Wi-Fi','ssid':'Original','profile':'Original'},
+                                    clock=lambda:elapsed[0], sleep=lambda n:elapsed.__setitem__(0,elapsed[0]+n))
+        self.assertTrue(ok)
+        self.assertEqual(len(attempts), 1)
+        self.assertEqual(attempts[0]['scanSettleSeconds'], 3)
+
     def test_prompt_is_separate_process_and_validates_identity(self):
         child = Mock(returncode=0)
         child.poll.return_value = 0

@@ -79,6 +79,20 @@ char benchManifest[384] = {};
   }'''
     assert generated.count(validation_anchor) == 1
     generated = generated.replace(validation_anchor, validation_anchor + validation)
+    progress_anchor = '  int nextProgress = 128 * 1024;'
+    assert generated.count(progress_anchor) == 1
+    generated = generated.replace(progress_anchor, progress_anchor + '''
+  // Controlled network interruption after real inactive-slot writes; not a
+  // physical power-cut/write-interruption or brownout simulation.
+  int benchInterruptAfter = benchFixture ? (data["benchInterruptAfter"] | 0) : 0;''')
+    byte_anchor = '    remaining -= received;'
+    assert generated.count(byte_anchor) == 1
+    generated = generated.replace(byte_anchor, byte_anchor + '''
+    if (benchInterruptAfter > 0 && size - remaining >= benchInterruptAfter) {
+      Serial.printf("OTA bench closing TLS after %d real download bytes\\n", size - remaining);
+      tls.stop();
+      benchInterruptAfter = 0;
+    }''')
     if a.reject_boot_health:
         health_anchor = '    if (storageReady && sensorAddress && cloudHealthy && stationReady() &&'
         assert generated.count(health_anchor) == 1

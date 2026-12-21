@@ -1,0 +1,128 @@
+{
+  "nodeId": "esp32-3013a5f4e9d4",
+  "protectedIds": [
+    "3e3615713604bd4b35b7ea2dac341933",
+    "3c517e2649cabbdfd34e75676d6aa384",
+    "88e6c22ed95a5d1d43d6c68cf014c01f",
+    "d3fce00d2cbab7066658fd2c292aae65",
+    "029d1bf1dd5c0226caf73b5d26310d52",
+    "9b058d03b343fd1420804d9275b06f97",
+    "b16006627d0cd46f76db645a3e39fbcd",
+    "8023d11c7382ee44e01ba27031290fc8",
+    "75c98f6b8e0a7e78c00b0c5931ac582f",
+    "97dcc926b1e2410bffbb923120aa50b0",
+    "5a2c394c34e866cf24f453c6ff8a8ad3",
+    "06b3029b36eb45cc45e6d1668845fdb3",
+    "f1c59dd779245dab086098619c84118c",
+    "f09410ae7f30c05dfd8f617e0d537b18",
+    "bd8d17701363f3127408eb4604d355ce",
+    "0433111c862af63a09ff5df4c416ead7",
+    "49aa6683cabe0b02c2313cedbde6dae3",
+    "cc3373c4f5f59d0de1788943425c83af",
+    "5bb5fd3d7f7c4ab48c622ec6f8ace687",
+    "0078b26f9668abc6c7b6e0d8a43004c3",
+    "c9cf74431772c1f6046771733fd18d99",
+    "18f2895be3781416015ecd8c2f37464d",
+    "fdbf92bbd0cb48e07519ef443d384c26",
+    "d8dd097209d20c4d2ff7acd718c41ebf",
+    "74bf4d27fae96450ec7dccef4d01bcd8",
+    "ff4aeb0cb3d64eaa93f20a766994cfc6",
+    "39885dc969ebe1cab5ec85afa215e32f",
+    "bc1705c18d1f6c3ce6ef1c733533c398",
+    "8b501937dabbe7253a8a58eaed655bbd",
+    "ee5b81924b959fe128d936e5a1d4a7c8"
+  ],
+  "baselineSha256": "90eb37a79f8e18bd750fec962becf8617fbc4ca8caddea5adb68d584e5a742fb",
+  "checks": [
+    {
+      "attempt": "node4-v16-cache-batch1-retry",
+      "protectedThirtyByteIdentical": true,
+      "overallResult": "INCOMPLETE OR FAIL: cleanup/serial gate did not pass; checks=PASS: streaming portal/OTA manifest TLS/client abort, exact tracked records and valid journal; zero observed allocation failures",
+      "concurrentClientResults": [
+        {
+          "client": 2,
+          "successes": 2,
+          "busyResponses": 16,
+          "errors": [],
+          "transportRetries": [],
+          "consecutiveTransportFailures": 0
+        },
+        {
+          "client": 0,
+          "successes": 2,
+          "busyResponses": 16,
+          "errors": [],
+          "transportRetries": [],
+          "consecutiveTransportFailures": 0
+        },
+        {
+          "client": 1,
+          "successes": 2,
+          "busyResponses": 16,
+          "errors": [],
+          "transportRetries": [],
+          "consecutiveTransportFailures": 0
+        }
+      ],
+      "journal": {
+        "diagnostic": "storage-check",
+        "nodeId": "esp32-3013a5f4e9d4",
+        "records": 256,
+        "valid": 256,
+        "invalid": 0,
+        "elapsedMs": 19270,
+        "maximumReadMs": 114,
+        "usedBytes": 737280,
+        "totalBytes": 1441792,
+        "freeHeap": 99668,
+        "largestAllocation": 38900,
+        "hostEpoch": 1797842736.0029962
+      }
+    },
+    {
+      "attempt": "node4-v16-cache-postrestart-batch2",
+      "protectedThirtyByteIdentical": true,
+      "overallResult": "PASS: streaming portal/OTA manifest TLS/client abort, exact tracked records and valid journal; zero observed allocation failures",
+      "concurrentClientResults": [
+        {
+          "client": 1,
+          "successes": 2,
+          "busyResponses": 15,
+          "errors": [],
+          "transportRetries": [],
+          "consecutiveTransportFailures": 0
+        },
+        {
+          "client": 0,
+          "successes": 2,
+          "busyResponses": 16,
+          "errors": [],
+          "transportRetries": [],
+          "consecutiveTransportFailures": 0
+        },
+        {
+          "client": 2,
+          "successes": 2,
+          "busyResponses": 15,
+          "errors": [],
+          "transportRetries": [],
+          "consecutiveTransportFailures": 0
+        }
+      ],
+      "journal": {
+        "diagnostic": "storage-check",
+        "nodeId": "esp32-3013a5f4e9d4",
+        "records": 256,
+        "valid": 256,
+        "invalid": 0,
+        "elapsedMs": 20033,
+        "maximumReadMs": 121,
+        "usedBytes": 753664,
+        "totalBytes": 1441792,
+        "freeHeap": 104028,
+        "largestAllocation": 47092,
+        "hostEpoch": 1797843227.628032
+      }
+    }
+  ]
+}

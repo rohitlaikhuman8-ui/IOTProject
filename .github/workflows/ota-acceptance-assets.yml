@@ -1,0 +1,39 @@
+name: Publish isolated OTA test binaries
+on:
+  push:
+    branches: [codex/ota-acceptance-assets]
+    paths: ['docs/ota/v16/**', '.github/workflows/ota-acceptance-assets.yml']
+permissions:
+  contents: write
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and publish prerelease assets only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for role in healthy rollback; do
+            meta="docs/ota/v16/$role-build.json"
+            version="$(jq -r .version "$meta")"
+            expected="$(jq -r .sha256 "$meta")"
+            size="$(jq -r .bytes "$meta")"
+            actual="$(sha256sum "docs/ota/v16/$role.bin" | cut -d ' ' -f1)"
+            [[ "$version" =~ ^[0-9a-f]{40}$ ]]
+            [[ "$actual" == "$expected" ]]
+            [[ "$(wc -c < "docs/ota/v16/$role.bin")" -eq "$size" ]]
+            bin="esp32dev-$version.bin"
+            tag="fleet-$version"
+            if gh release view "$tag" >/dev/null 2>&1; then
+              gh release download "$tag" --pattern "$bin"
+              [[ "$(sha256sum "$bin" | cut -d ' ' -f1)" == "$expected" ]]
+            else
+              cp "docs/ota/v16/$role.bin" "$bin"
+              gh release create "$tag" "$bin" --target "$GITHUB_SHA" --latest=false --prerelease \
+                --title "Isolated OTA acceptance: $role" \
+                --notes "Acceptance fixture only. Does not change the shared firmware-latest manifest."
+            fi
+          done

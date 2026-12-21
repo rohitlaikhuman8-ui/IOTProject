@@ -59,7 +59,7 @@ python scripts/build-node1-tls-canary.py --node esp32-3013a5f4e9d4 --version fle
 python scripts/test-node1-tls-portal.py --node esp32-3013a5f4e9d4 --port COM8 --version fleet-portal-journal-v14 --credentials PRIVATE_AP_JSON --baseline work/BASELINE --output work/NEW_ATTEMPT --cycles 10 --manual-isolation --concurrent-clients 3
 ```
 
-## Current checkpoint
+## Initial V14 checkpoint
 
 The embedded scheduler regression test and twelve existing harness helper tests
 pass. V14 compiles: 1,243,488 bytes, SHA256
@@ -227,3 +227,159 @@ Rollback test version: `9124b2da52cbc0ffce52afe56f49ef2b28f8bcdd`,
 These forty-character identifiers derive from the source snapshot/test role;
 they are not Git commit IDs. Only the rollback image withholds confirmation;
 the normal three-minute timeout and retained confirmed slot perform recovery.
+
+### Node 4 OTA results so far
+
+Fixtures are hosted only on the separate
+[`codex/ota-acceptance-assets` branch](https://github.com/rohitlaikhuman8-ui/IOTProject/tree/codex/ota-acceptance-assets/docs/ota/v16).
+Laptop readback independently verified the complete healthy binary against the
+manifest size/hash before device testing. Main and the shared manifest are unchanged.
+
+| Case | Observed result |
+| --- | --- |
+| Wrong target | Rejected the manifest naming a different Node ID; firmware unchanged; journal 256 valid/zero invalid. |
+| Wrong length | Rejected 1,246,512 actual bytes versus the deliberately different manifest size; confirmed V16/calibration retained, cloud recovered and journal passed. |
+| Interrupted transfer | Closed verified TLS after 65,536 real download bytes; rejected with 1,180,976 bytes remaining, no reboot, confirmed V16 retained; cloud recovered and journal passed. |
+| Wrong hash | Downloaded all 1,246,512 bytes, rejected with zero bytes remaining/hash mismatch; confirmed V16 unchanged, cloud recovered to zero pending and journal passed. |
+| Complete HTTPS update | Passed: verified all 1,246,512 bytes, booted the healthy target, observed pending then confirmed states, retained calibration, recovered cloud uploads and passed the journal/post-scan checks. |
+| Health-timeout rollback | Passed: target remained pending despite healthy cloud/sensor reporting, then the normal timeout restored the prior confirmed image; calibration, journal and post-scan cloud/memory gates passed. |
+
+Raw [wrong-target](acceptance/node4-ota-v16-2026-12-21/wrong-target.json),
+[wrong-length](acceptance/node4-ota-v16-2026-12-21/wrong-length.json) and
+[interruption](acceptance/node4-ota-v16-2026-12-21/interrupted.json) evidence includes
+transient cloud errors/recovery and strict memory/journal gates. The wrong-target
+run checked fresh cloud before its journal scan and memory afterward; subsequent
+runs additionally require a fresh cloud checkpoint after the scan.
+
+A fresh thirty-record [OTA reference with Atlas acknowledgement proof](acceptance/node4-cache-v16-2026-12-21/ota-reference-atlas-before.json)
+was selected from the validated post-restart export. Every selected event already
+appeared exactly once in Atlas. This separate reference accounts for normal
+bounded-log rotation during the longer OTA window; it does not replace or alter
+the earlier pre-install/restart retention evidence. Final local and Atlas
+comparisons against this reference remain pending.
+
+The subsequent identity-checked restart still booted confirmed V16 after both
+partial and complete rejected inactive-slot writes. Saved calibration/sensor/
+storage remained healthy. Wi-Fi rejoining was delayed on this restart, with eight
+pending records observed before automatic reconnection and queue clearance.
+Sustained recovery is checked separately; do not describe every boot as immediate
+network availability or treat this bench result as an endurance certification.
+
+Scoped serial-only OTA commands (use a new output directory for each case and
+the actual USB port; these tests do not require browser interaction):
+
+```powershell
+python scripts/test-scoped-https-ota.py --node esp32-3013a5f4e9d4 --port COM5 --version fleet-portal-cache-v16 --case success --target-version c4e91948d86c3025731e07f77914d0b57771898f --output work/NEW_NODE4_SUCCESS
+python scripts/test-scoped-https-ota.py --node esp32-3013a5f4e9d4 --port COM5 --version c4e91948d86c3025731e07f77914d0b57771898f --case rollback --target-version 9124b2da52cbc0ffce52afe56f49ef2b28f8bcdd --output work/NEW_NODE4_ROLLBACK
+```
+
+Keep USB power, sensor wiring and the saved 2.4 GHz hotspot available throughout.
+The rollback fixture itself withholds confirmation; no manual hotspot blocking
+is required. A normal observed boot/manifest fetch is insufficient: require the
+full verified-transfer log, target pending/confirmed states for success, and
+target pending state followed by the prior confirmed firmware for rollback.
+
+The [complete HTTPS success evidence](acceptance/node4-ota-v16-2026-12-21/success.json)
+contains the verified-transfer and new-boot logs, saved coefficients, observed
+pending/confirmed states, journal and post-scan memory/cloud checks. This is an
+actual network-delivered update, separate from earlier USB staging.
+
+The rejected-download restart observation rejoined Wi-Fi about 91.7 seconds
+after observation start. Its 150-second window ended before a full sixty-second
+queue-clear interval could finish; the incomplete result is retained. A separate
+continuation without another reset passed the complete sixty-second gate.
+See the [initial window](acceptance/node4-ota-v16-2026-12-21/rejection-restart-drain-window-incomplete.json)
+and [recovery pass](acceptance/node4-ota-v16-2026-12-21/rejection-recovery-pass.json).
+
+### Node 4 final checkpoint
+
+The [rollback evidence](acceptance/node4-ota-v16-2026-12-21/rollback.json) proves
+network delivery of the unconfirmed test image and automatic return to
+`c4e91948d86c3025731e07f77914d0b57771898f`. The final full export contained 256
+valid records and all thirty OTA-reference records [byte-identical](acceptance/node4-ota-v16-2026-12-21/local-retention-proof.json).
+Those same IDs [still appeared once each in Atlas](acceptance/node4-ota-v16-2026-12-21/atlas-protected-after.json).
+Original laptop Wi-Fi restoration passed after the export. A separate final
+[sixty-second queue/cloud gate](acceptance/node4-ota-v16-2026-12-21/final-drain.json)
+passed in normal mode with zero observed allocation/reserve failures. The
+[fleet snapshot](acceptance/node4-ota-v16-2026-12-21/fleet-after-node4.json) confirms
+all four reporting with healthy sensor/storage/time flags; the other three
+retained their original versions and boots during Node 4's OTA tests.
+
+Node 4's actual positive OTA/rollback tests used verified GitHub-hosted binaries
+from fixture commit `5eb6693`. Subsequent acceptance additionally covers the
+existing Vercel production binary proxy. Fixture branch commit
+`517f44f3d72b504ce81a1554879f6215b66bcad5` adds a branch-only workflow that
+hash-verifies and publishes two isolated prerelease assets, without switching
+`firmware-latest`; scoped manifests then use the production proxy. The runner
+can pin cache-busting/provenance with `--fixture-revision` and requires that
+route with `--require-production-proxy`. It records the fetched manifest bytes'
+hash and fields before scheduling the device. No test hook is exposed over the
+production dashboard. Main/shared fleet manifest remain unchanged.
+
+Node 1 passed live USB preflight on COM7, a fresh complete acknowledged baseline,
+inactive-slot V16 installation and healthy boot confirmation. Its first four-cycle
+concurrent/cache/journal suite passed with original laptop-network restoration;
+actual production-proxy OTA success/rollback and a post-OTA suite remain pending.
+Nodes 2–3 have not been changed. Shared target/hash/length rejection code has
+been exercised on Node 4; each remaining node must independently prove confirmed
+installation, concurrent/cache/journal behavior, actual OTA success, health-timeout
+rollback, exact record retention, saved calibration and final cloud recovery.
+
+The isolated prerelease workflow completed successfully
+([run 50769966531](https://github.com/rohitlaikhuman8-ui/IOTProject/actions/runs/50769966531)).
+Independent laptop [production-proxy readback](acceptance/node4-ota-v16-2026-12-21/shared-production-proxy-readback.json)
+verified exact length/SHA256 for both images. This is a service-path check, not
+Node 4 positive OTA via that proxy. Node 1's next actual OTA run explicitly
+requires the production proxy and records its manifest payload/provenance.
+
+## Node 1 production-proxy stack gate and V17 repair
+
+The first scoped manifest connection timed out at GitHub IP 185.199.109.133;
+the node retained confirmed V16 and resumed normal uploads. The host observer
+initially kept waiting after the one-shot request had failed. It was stopped
+without changing device power; its manual abort note is retained. The runner now
+retries explicit positive-case transport failures at most three times, only
+after fresh status proves unchanged confirmed firmware and cloud recovery.
+Integrity/flash errors are not retried as transient transport failures. Three
+helper regression tests pass. A five-second progress checkpoint and an optional
+`cancel-test` file preserve recoverability and allow normal observer cleanup.
+
+Three retries timed out at the same address. One identity-checked restart restored
+manifest access; the exact network cause remains unproven. The subsequent actual
+Vercel binary download triggered the existing 2,048-byte stack gate. The device
+completed its own verified update and confirmed `c4e91948d86c3025731e07f77914d0b57771898f`,
+but that attempt is **not accepted**. The first failed frame was not retained by
+the runner; frames are now saved before assertions, and errors name the field/value.
+
+A zero-size fixture was rejected before any application writes and passed its
+checks. A second diagnostic exercised the bounded inactive-slot write path,
+interrupted after 4,406 received bytes and safely aborted without activating an
+image. This reproduced **`uploadStackFreeBytes=1896`**, with zero observed
+allocation/reserve failures. The confirmed application remained active. Raw
+evidence is under [Node 1 V16 diagnostics](acceptance/node1-cache-ota-v16-2026-12-21/partial-stack-probe-1896-failed.json),
+including the earlier network, aborted-observer and unaccepted-update records.
+
+V17 adds 4,096 bytes only to the upload task: 8,192→12,288 bytes. The heartbeat
+and main-loop stack budgets, 2 KiB acceptance threshold, TLS certificate
+verification, cache behavior, settings and storage schema are unchanged. This is
+runtime task memory, so the static RAM build report remains 94,796 bytes.
+No DNS/trust bypass or fixed public-IP override was introduced.
+
+Seed V17: 1,246,512 bytes, SHA256
+`192a2ac7ddd081bb7a1cf198921b161e203f1803e98f524ab56989c633f21365`.
+Source SHA256: `a22b8ae7a97539d7e12db35b899716281a13652d1c7c4e34f46fc3c8cfe6e337`.
+A fresh acknowledged 256-record/thirty-ID baseline was captured because the
+investigation consumed the earlier bounded-log window. Earlier successful V16
+installation/cache proof and failed OTA attempts remain unchanged. USB staging
+preserved the confirmed current image, calibration/NVS and partition metadata;
+V17 has confirmed healthy boot on Node 1. Full proxy OTA margin and rollback
+acceptance are still pending. Nodes 2–4 have not received V17.
+
+V17 healthy test version: `3bea7b3c81017503f5544294fa9a28a787234efb`,
+1,246,528 bytes, SHA256
+`e1fb1b93538ef79ab66bffd650e1059cf935bc5992264abff0a0c35bf5832d58`.
+Rollback test version: `c3c87cb85d236621f21d3ad82715fe9cd6d48712`,
+1,246,336 bytes, SHA256
+`6bba85f031ddd5d63b57a06b32ddfa8fbfc05d5179ea73bd77b8745e83256365`.
+These remain source-derived test identifiers, not Git commit IDs. Use
+`--fixture-set v17` for these manifests; the old V16 artifacts/evidence are retained.

@@ -584,7 +584,7 @@ button{padding:.6rem 1rem}a{display:inline-block;margin-right:1rem}
 <h2>Device status and logs</h2><p id="state">LoadingÃ¢â‚¬Â¦</p><pre id="logs" style="white-space:pre-wrap"></pre>
 <script>
 let loadedSettings;
-async function loadSettings(){const s=await fetch('/settings').then(r=>r.json());
+function loadSettings(s){
   loadedSettings=s;
   document.querySelector('#node').textContent=s.node+' / '+s.version;
   for(const field of document.forms[0].elements) if(field.name in s) field.value=s[field.name];
@@ -601,16 +601,58 @@ document.querySelector('#calibrationForm').addEventListener('submit',async e=>{
   try{const r=await fetch('/calibration',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});reply.textContent=await r.text();}
   catch{reply.textContent='Connection closed. Reconnect and verify saved calibration before retrying.';}
 });
-async function refreshLogs(){
-  try{
-    const s=await fetch('/status').then(r=>r.json());
-    document.querySelector('#state').textContent=s.nodeId+' | '+s.connection+' | '+s.timeIst+' | '+s.pending+' pending records';
-    const records=await fetch('/logs').then(r=>r.json());
-    document.querySelector('#logs').textContent=records.map(r=>(r.sampledAt?new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'medium'}).format(new Date(r.sampledAt*1000)):'Time pending')+' | '+(r.kind||'sample')+' | '+Number(r.value).toFixed(3)+' m/sÃ‚Â²').join('\n')||'No committed records yet.';
-  }catch(e){document.querySelector('#state').textContent='Reconnecting to deviceÃ¢â‚¬Â¦';}
-  finally{setTimeout(refreshLogs,3000);}
+// BEGIN PORTAL POLLER
+function createPortalPoller(callbacks){
+  let timer=0,active=null,stopped=false,settingsReady=false;
+  function schedule(delay=5000){
+    clearTimeout(timer);
+    if(!stopped&&!document.hidden)timer=setTimeout(refresh,delay);
+  }
+  async function read(path,signal){
+    const response=await fetch(path,{signal,cache:'no-store'});
+    if(!response.ok){
+      const error=new Error('Device busy or unavailable');
+      const seconds=Number(response.headers.get('Retry-After'));
+      error.retryMs=Number.isFinite(seconds)?Math.max(5000,Math.min(60000,seconds*1000)):5000;
+      throw error;
+    }
+    return response.json();
+  }
+  async function refresh(){
+    if(stopped||document.hidden||active)return;
+    const controller=new AbortController();active=controller;
+    let delay=5000;
+    try{
+      if(!settingsReady){callbacks.settings(await read('/settings',controller.signal));settingsReady=true;}
+      callbacks.status(await read('/status',controller.signal));
+      callbacks.logs(await read('/logs?limit=10',controller.signal));
+    }catch(error){
+      if(error.name!=='AbortError'){callbacks.failure(error);delay=error.retryMs||5000;}
+    }finally{
+      active=null;schedule(delay);
+    }
+  }
+  function visibility(){
+    clearTimeout(timer);
+    if(document.hidden){if(active)active.abort();}
+    else schedule(0);
+  }
+  function stop(){stopped=true;clearTimeout(timer);if(active)active.abort();}
+  document.addEventListener('visibilitychange',visibility);
+  window.addEventListener('pagehide',stop);
+  window.addEventListener('pageshow',()=>{stopped=false;visibility();});
+  schedule(0);
+  return {stop};
 }
-loadSettings().catch(()=>{document.querySelector('#node').textContent='Reload this page to retry loading settings.';}).finally(refreshLogs);
+// END PORTAL POLLER
+createPortalPoller({
+  settings:loadSettings,
+  status(s){document.querySelector('#state').textContent=s.nodeId+' | '+s.connection+' | '+s.timeIst+' | '+s.pending+' pending records';},
+  logs(records){
+    document.querySelector('#logs').textContent=records.map(r=>(r.sampledAt?new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'medium'}).format(new Date(r.sampledAt*1000)):'Time pending')+' | '+(r.kind||'sample')+' | '+Number(r.value).toFixed(3)+' m/sÃ‚Â²').join('\n')||'No committed records yet.';
+  },
+  failure(){document.querySelector('#state').textContent='Device busy; retrying shortly.';}
+});
 </script>
 )HTML";
 
@@ -1035,8 +1077,13 @@ void diagnoseStorage() {
   JsonDocument result;
   result["diagnostic"] = "storage-check";
   result["nodeId"] = nodeId;
+  // Journal reads need the same heap/handshake exclusion as portal exports.
+  // Keep filesystem locking per record so waiting upload workers can yield.
+  TransportBudget budget;
   if (!storageReady) {
     result["error"] = "LittleFS unavailable";
+  } else if (!budget.acquired || otaActive.load()) {
+    result["error"] = "Transport busy; retry storage-check";
   } else {
     uint32_t started = millis(), maximumRead = 0;
     size_t count;
@@ -1044,16 +1091,48 @@ void diagnoseStorage() {
     size_t valid = 0, invalid = 0;
     for (size_t i = 0; i < count; ++i) {
       String line;
+      char path[48] = {};
+      size_t expected = 0, fileBytes = 0, bytesRead = 0;
+      const char *readError = nullptr;
       uint32_t readStarted = millis();
       {
         FilesystemLock lock;
-        File file = LittleFS.open(logPaths[i]);
-        line = readCommittedRecord(file);
+        strlcpy(path, logPaths[i].c_str(), sizeof(path));
+        expected = logSizes[i];
+        File file = LittleFS.open(path);
+        if (!file) readError = "open failed";
+        else if (!file.setBufferSize(128)) readError = "stdio buffer configuration failed";
+        else {
+          fileBytes = file.size();
+          if (!fileBytes || fileBytes > 1024) readError = "invalid file length";
+          else {
+            char bytes[1025];
+            bytesRead = file.read(reinterpret_cast<uint8_t *>(bytes), fileBytes);
+            if (bytesRead != fileBytes) readError = "short read";
+            else { bytes[fileBytes] = 0; line = String(bytes); }
+          }
+        }
       }
       maximumRead = max(maximumRead, static_cast<uint32_t>(millis() - readStarted));
+      if (!readError && line.length() != expected) readError = "committed length mismatch";
       JsonDocument record;
-      if (line.length() && !deserializeJson(record, line)) ++valid;
-      else ++invalid;
+      DeserializationError parseError = deserializeJson(record, line);
+      if (!readError && line.length() && !parseError) ++valid;
+      else {
+        ++invalid;
+        if (invalid <= 4) {
+          JsonObject failure = result["failures"].add<JsonObject>();
+          failure["freeHeap"] = ESP.getFreeHeap();
+          failure["largestAllocation"] = ESP.getMaxAllocHeap();
+          failure["path"] = path;
+          failure["index"] = i;
+          failure["expectedBytes"] = expected;
+          failure["fileBytes"] = fileBytes;
+          failure["bytesRead"] = bytesRead;
+          failure["lineBytes"] = line.length();
+          failure["reason"] = readError ? readError : parseError.c_str();
+        }
+      }
       esp_task_wdt_reset();
       vTaskDelay(pdMS_TO_TICKS(1));
     }
@@ -1143,12 +1222,29 @@ void sendHeartbeat() {
   Serial.printf("Heartbeat HTTP %d\n", status);
 }
 
+// One main-loop-owned admission gate for flash-heavy portal responses. Old tabs
+// also receive backpressure; a newly loaded page is not required for protection.
+uint32_t lastPortalReadFinished = 0;
+class PortalReadWindow {
+public:
+  ~PortalReadWindow() { lastPortalReadFinished = millis(); }
+};
+bool portalReadAllowed() {
+  if (lastPortalReadFinished && millis() - lastPortalReadFinished < 2000) {
+    portal.sendHeader("Retry-After", "2");
+    portal.send(503, "text/plain", "Log reader busy; retry shortly.");
+    return false;
+  }
+  return true;
+}
+
 void exportLog() {
   if (!storageReady) { portal.send(503, "text/plain", "Local log unavailable"); return; }
   if (otaActive) { portal.send(503, "text/plain", "Firmware update in progress. Retry shortly."); return; }
-  // Serialize export with handshakes, but preserve the reusable cloud session.
-  TransportBudget budget(false);
-  if (!budget.acquired) { portal.send(503); return; }
+  if (!portalReadAllowed()) return;
+  PortalReadWindow window;
+  TransportBudget budget;
+  if (!budget.acquired || otaActive.load()) { portal.send(503); return; }
   size_t count = 0, totalBytes = 0;
   {
     FilesystemLock lock;
@@ -1190,10 +1286,12 @@ void exportLog() {
   Serial.printf("Log export %s: %u/%u bytes in %lu ms\n", complete && sent == totalBytes ? "complete" : "canceled", sent, totalBytes, millis() - started);
 }
 
-void sendRecentLogs() {
+void sendRecentLogs(size_t maximum = 30) {
   if (otaActive) { portal.send(503, "text/plain", "Firmware update in progress. Retry shortly."); return; }
-  TransportBudget budget(false);
-  if (!budget.acquired) { portal.send(503); return; }
+  if (!portalReadAllowed()) return;
+  PortalReadWindow window;
+  TransportBudget budget;
+  if (!budget.acquired || otaActive.load()) { portal.send(503); return; }
   // Main loop owns index insertion/removal; workers can only rename a path.
   // A fixed index snapshot and one record replace the old 32 KiB JSON buffer.
   std::array<size_t, LogLimit> paths{};
@@ -1206,7 +1304,7 @@ void sendRecentLogs() {
     std::sort(paths.begin(), paths.begin() + logPaths.size(), [](size_t a, size_t b) {
       return recordSequence(logPaths[a]) > recordSequence(logPaths[b]);
     });
-    count = std::min(logPaths.size(), sizes.size());
+    count = std::min(logPaths.size(), std::min(maximum, sizes.size()));
     for (size_t i = 0; i < count; ++i) {
       sizes[i] = logSizes[paths[i]];
       bytes += sizes[i] + (i ? 1 : 0);
@@ -1577,7 +1675,17 @@ void setup() {
   });
   portal.on("/logs", HTTP_GET, [] {
     if (portal.client().localIP() != WiFi.softAPIP()) { portal.send(403); return; }
-    sendRecentLogs();
+    size_t maximum = 30;
+    if (portal.hasArg("limit")) {
+      String limit = portal.arg("limit");
+      if (!limit.length() || limit.length() > 2) { portal.send(400); return; }
+      for (size_t i = 0; i < limit.length(); ++i) {
+        if (limit[i] < '0' || limit[i] > '9') { portal.send(400); return; }
+      }
+      maximum = limit.toInt();
+      if (!maximum || maximum > 30) { portal.send(400); return; }
+    }
+    sendRecentLogs(maximum);
   });
   portal.onNotFound([] {
     if (portal.client().localIP() != WiFi.softAPIP()) { portal.send(403); return; }

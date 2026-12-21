@@ -2,9 +2,42 @@ import unittest
 from types import SimpleNamespace
 from node1_harness_support import json_frames, restore_wifi, ipv4_on_network, ensure_ipv4
 from fleet_hardware import NODES, registered_node, require_installation_ready
+from unittest.mock import patch, Mock
+from node1_harness_support import manual_browser_isolation
 
 
 class SupportTests(unittest.TestCase):
+    def test_prompt_is_separate_process_and_validates_identity(self):
+        child = Mock(returncode=0)
+        child.poll.return_value = 0
+        child.communicate.return_value = ('{"nodeId":"esp32-3013a5f4e9d4","remainingSetupTabs":0}', '')
+        with patch('node1_harness_support.subprocess.Popen', return_value=child) as spawn:
+            result = manual_browser_isolation('esp32-3013a5f4e9d4')
+        self.assertEqual(result['remainingSetupTabs'], 0)
+        self.assertIn('node1_harness_support.py', spawn.call_args.args[0][1])
+        child.terminate.assert_not_called()
+        child.communicate.return_value = ('{"nodeId":"wrong","remainingSetupTabs":0}', '')
+        with patch('node1_harness_support.subprocess.Popen', return_value=child):
+            with self.assertRaises(ValueError):
+                manual_browser_isolation('esp32-3013a5f4e9d4')
+
+    def test_unhealthy_reader_terminates_prompt_so_caller_can_restore_wifi(self):
+        child = Mock()
+        child.poll.return_value = None
+        child.communicate.return_value = ('', '')
+        with patch('node1_harness_support.subprocess.Popen', return_value=child):
+            with self.assertRaisesRegex(RuntimeError, 'reader failed'):
+                manual_browser_isolation('esp32-3013a5f4e9d4', health=Mock(side_effect=RuntimeError('reader failed')))
+        child.terminate.assert_called_once()
+
+    def test_prompt_native_crash_is_failure(self):
+        child = Mock(returncode=1)
+        child.poll.return_value = 1
+        child.communicate.return_value = ('', 'Tcl native crash')
+        with patch('node1_harness_support.subprocess.Popen', return_value=child):
+            with self.assertRaisesRegex(RuntimeError, 'Tcl native crash'):
+                manual_browser_isolation('esp32-3013a5f4e9d4')
+
     def test_restore_refreshes_network_list_before_reconnect(self):
         elapsed, calls, connected = [0], [], [False]
         def net(*args):

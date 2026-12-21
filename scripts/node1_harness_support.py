@@ -3,6 +3,9 @@ import json
 import ipaddress
 import re
 import time
+import subprocess
+import sys
+from pathlib import Path
 
 
 def ipv4_on_network(body, network):
@@ -12,6 +15,36 @@ def ipv4_on_network(body, network):
 
 
 def manual_browser_isolation(node, *, health=None, timeout=120):
+    """Keep Tcl objects out of the threaded serial/HTTP process entirely."""
+    child = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), node, str(timeout)],
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                             creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    try:
+        deadline = time.monotonic() + timeout + 5
+        while child.poll() is None:
+            if health:
+                health()
+            if time.monotonic() >= deadline:
+                raise TimeoutError('Local confirmation process exceeded its deadline')
+            time.sleep(.1)
+        output, error = child.communicate(timeout=2)
+        if child.returncode:
+            raise RuntimeError('Local confirmation failed: ' + error.strip()[-500:])
+        confirmation = json.loads(output)
+        if confirmation.get('nodeId') != node or confirmation.get('remainingSetupTabs') != 0:
+            raise ValueError('Local confirmation identity mismatch')
+        return confirmation
+    finally:
+        if child.poll() is None:
+            child.terminate()
+            try:
+                child.communicate(timeout=3)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.communicate(timeout=3)
+
+
+def _local_dialog(node, timeout):
     """Local operator dialog; does not read or control a browser or require Internet."""
     import tkinter as tk
     outcome = {}
@@ -33,13 +66,6 @@ def manual_browser_isolation(node, *, health=None, timeout=120):
     tk.Button(buttons,text='Cancel and restore Wi-Fi',command=cancel).pack(side='left',padx=8)
     dialog.protocol('WM_DELETE_WINDOW',cancel)
     def monitor():
-        try:
-            if health:
-                health()
-        except Exception as error:
-            outcome['error']=error
-            dialog.destroy()
-            return
         if time.monotonic()>=deadline:
             outcome['timedOut']=True
             dialog.destroy()
@@ -128,3 +154,12 @@ def restore_wifi(net, original, *, timeout=60, clock=time.monotonic, sleep=time.
             next_connect = clock() + 15
         sleep(1)
     return False, attempts
+
+
+if __name__ == '__main__':
+    try:
+        from fleet_hardware import registered_node
+        print(json.dumps(_local_dialog(registered_node(sys.argv[1]), int(sys.argv[2]))), flush=True)
+    except Exception as error:
+        print(str(error), file=sys.stderr, flush=True)
+        raise SystemExit(2)

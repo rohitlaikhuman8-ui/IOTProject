@@ -1,0 +1,64 @@
+{
+  "capturedAt": "2026-12-21T08:05:30.162Z",
+  "scope": "Read-only cloud checkpoint while awaiting Node 4 USB; not an acceptance pass",
+  "documents": [
+    {
+      "lastSeen": {
+        "$date": "2026-12-21T08:05:02.349Z"
+      },
+      "logRecords": 256,
+      "nodeId": "esp32-d01de2f4e9d4",
+      "sensorReady": true,
+      "storageReady": true,
+      "version": "node1-harness-canary-v12",
+      "mode": "setup",
+      "pendingRecords": 1,
+      "timeSynced": true,
+      "calibrationRevision": "n1-20261125-v1"
+    },
+    {
+      "lastSeen": {
+        "$date": "2026-12-21T08:05:02.598Z"
+      },
+      "logRecords": 256,
+      "mode": "setup",
+      "nodeId": "esp32-7839a3f4e9d4",
+      "pendingRecords": 0,
+      "sensorReady": true,
+      "storageReady": true,
+      "timeSynced": true,
+      "version": "fleet-storage-diagnostic-v13",
+      "calibrationRevision": "n2-20261126-v2"
+    },
+    {
+      "lastSeen": {
+        "$date": "2026-12-21T08:05:05.218Z"
+      },
+      "logRecords": 256,
+      "mode": "setup",
+      "nodeId": "esp32-986aa3f4e9d4",
+      "pendingRecords": 0,
+      "sensorReady": true,
+      "storageReady": true,
+      "timeSynced": true,
+      "version": "fleet-storage-diagnostic-v13",
+      "calibrationRevision": "n3-20261126-v1"
+    },
+    {
+      "lastSeen": {
+        "$date": "2026-12-21T08:05:05.342Z"
+      },
+      "logRecords": 256,
+      "mode": "setup",
+      "nodeId": "esp32-3013a5f4e9d4",
+      "pendingRecords": 1,
+      "sensorReady": true,
+      "storageReady": true,
+      "timeSynced": true,
+      "version": "fleet-portal-journal-v14",
+      "calibrationRevision": "n4-20261126-v1"
+    }
+  ],
+  "queryResultsCount": 4,
+  "appliedLimits": []
+}

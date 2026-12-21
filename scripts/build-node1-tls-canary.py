@@ -17,9 +17,13 @@ from fleet_hardware import registered_node
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--version', default='fleet-harness-canary-v12')
 p.add_argument('--node', type=registered_node, default='esp32-d01de2f4e9d4')
-p.add_argument('--storage-diagnostics', action='store_true', help='Canary-only failed journal read/parse details; production source remains unchanged')
+p.add_argument('--storage-diagnostics', action='store_true', help='Require detailed journal read/parse diagnostics in the base source')
+p.add_argument('--ota-bench', action='store_true', help='Add a RAM-only, node-scoped serial fixture selector; never changes saved OTA settings')
+p.add_argument('--reject-boot-health', action='store_true', help='Isolated OTA-bench image only: refuse confirmation to test the normal timeout rollback')
 p.add_argument('--output', required=True, help='NEW generated project under .build/')
 a = p.parse_args()
+if a.reject_boot_health and not a.ota_bench:
+    p.error('--reject-boot-health requires --ota-bench')
 if not re.fullmatch(r"[a-z0-9-]{1,48}", a.version):
     p.error("Use a short lowercase candidate version")
 workspace = Path(__file__).resolve().parent.parent
@@ -27,70 +31,60 @@ out = Path(a.output).resolve()
 if not out.is_relative_to(workspace / '.build'):
     p.error('Generated project must be under .build/')
 source = (workspace / 'firmware/src/main.cpp').read_text(encoding='utf-8')
-assert all(x in source for x in ('tlsRecordBuffers', 'tlsRecordMisses', 'void sendRecentLogs()', 'TransportBudget budget(false);'))
+assert all(x in source for x in ('tlsRecordBuffers', 'tlsRecordMisses', 'void sendRecentLogs(size_t maximum = 30)', 'PortalReadWindow window;'))
 anchor = '  if (version == FLEET_VERSION) return true;'
 assert source.count(anchor) == 1
 stable = '1b42219bcad75930aef5550f9c83df82add388cf'
 guard = '  if (version == "' + stable + '") { Serial.println("OTA canary: stable fleet version inspected; candidate retained during staged acceptance"); return true; }\n'
 generated = source.replace(anchor, guard + anchor)
+if a.ota_bench:
+    prefix = 'https://raw.githubusercontent.com/rohitlaikhuman8-ui/IOTProject/codex/ota-acceptance-assets/docs/ota/'
+    declaration = '''// Isolated acceptance build only. One-shot public fixture URL, never NVS.
+portMUX_TYPE benchManifestMux = portMUX_INITIALIZER_UNLOCKED;
+char benchManifest[384] = {};
+'''
+    generated = generated.replace('void serviceSerial() {', declaration + '\nvoid serviceSerial() {')
+    assert declaration in generated
+    serial_anchor = '    } else if (serialCommand == "ota-check") {'
+    command = '''    } else if (serialCommand.startsWith("ota-bench ")) {
+      String url = serialCommand.substring(10);
+      if (pendingVerification.load() || otaActive.load() || url.length() >= sizeof(benchManifest) ||
+          !url.startsWith("PREFIX")) {
+        Serial.println("OTA bench fixture refused: busy or invalid fixture URL");
+      } else {
+        portENTER_CRITICAL(&benchManifestMux);
+        url.toCharArray(benchManifest, sizeof(benchManifest));
+        portEXIT_CRITICAL(&benchManifestMux);
+        nextOta = millis();
+        Serial.println("OTA bench one-shot fixture scheduled; saved settings unchanged");
+      }
+'''.replace('PREFIX', prefix)
+    assert generated.count(serial_anchor) == 1
+    generated = generated.replace(serial_anchor, command + serial_anchor)
+    manifest_anchor = '  String manifest = config["ota"].as<String>();'
+    manifest = '''  char fixture[384];
+  portENTER_CRITICAL(&benchManifestMux);
+  memcpy(fixture, benchManifest, sizeof(fixture));
+  benchManifest[0] = 0;
+  portEXIT_CRITICAL(&benchManifestMux);
+  bool benchFixture = fixture[0] != 0;
+  String manifest = benchFixture ? String(fixture) : config["ota"].as<String>();'''
+    assert generated.count(manifest_anchor) == 1
+    generated = generated.replace(manifest_anchor, manifest)
+    validation_anchor = '  if (error || data["board"].as<String>() != "esp32dev") return false;'
+    validation = '''
+  if (benchFixture && (!(data["benchFixture"] | false) || data["targetNodeId"].as<String>() != nodeId)) {
+    Serial.println("OTA bench rejected: fixture target mismatch");
+    return false;
+  }'''
+    assert generated.count(validation_anchor) == 1
+    generated = generated.replace(validation_anchor, validation_anchor + validation)
+    if a.reject_boot_health:
+        health_anchor = '    if (storageReady && sensorAddress && cloudHealthy && stationReady() &&'
+        assert generated.count(health_anchor) == 1
+        generated = generated.replace(health_anchor, '    if (false /* isolated test: withhold confirmation, preserve timeout */ && storageReady && sensorAddress && cloudHealthy && stationReady() &&')
 if a.storage_diagnostics:
-    original = '''    size_t valid = 0, invalid = 0;
-    for (size_t i = 0; i < count; ++i) {
-      String line;
-      uint32_t readStarted = millis();
-      {
-        FilesystemLock lock;
-        File file = LittleFS.open(logPaths[i]);
-        line = readCommittedRecord(file);
-      }
-      maximumRead = max(maximumRead, static_cast<uint32_t>(millis() - readStarted));
-      JsonDocument record;
-      if (line.length() && !deserializeJson(record, line)) ++valid;
-      else ++invalid;'''
-    diagnostic = '''    size_t valid = 0, invalid = 0;
-    for (size_t i = 0; i < count; ++i) {
-      String line;
-      char path[48] = {};
-      size_t expected = 0, fileBytes = 0, bytesRead = 0;
-      const char *readError = nullptr;
-      uint32_t readStarted = millis();
-      {
-        FilesystemLock lock;
-        strlcpy(path, logPaths[i].c_str(), sizeof(path));
-        expected = logSizes[i];
-        File file = LittleFS.open(path);
-        if (!file) readError = "open failed";
-        else if (!file.setBufferSize(128)) readError = "stdio buffer configuration failed";
-        else {
-          fileBytes = file.size();
-          if (!fileBytes || fileBytes > 1024) readError = "invalid file length";
-          else {
-            char bytes[1025];
-            bytesRead = file.read(reinterpret_cast<uint8_t *>(bytes), fileBytes);
-            if (bytesRead != fileBytes) readError = "short read";
-            else { bytes[fileBytes] = 0; line = String(bytes); }
-          }
-        }
-      }
-      maximumRead = max(maximumRead, static_cast<uint32_t>(millis() - readStarted));
-      JsonDocument record;
-      DeserializationError parseError = deserializeJson(record, line);
-      if (!readError && line.length() && !parseError) ++valid;
-      else {
-        ++invalid;
-        if (invalid <= 4) {
-          JsonObject failure = result["failures"].add<JsonObject>();
-          failure["path"] = path;
-          failure["index"] = i;
-          failure["expectedBytes"] = expected;
-          failure["fileBytes"] = fileBytes;
-          failure["bytesRead"] = bytesRead;
-          failure["lineBytes"] = line.length();
-          failure["reason"] = readError ? readError : parseError.c_str();
-        }
-      }'''
-    assert generated.count(original) == 1, 'Review diagnostic injection against current source'
-    generated = generated.replace(original, diagnostic)
+    assert 'failure["reason"]' in generated, 'Detailed journal diagnostics are required in the base source'
 out.mkdir(parents=True, exist_ok=False)
 (out / 'src').mkdir()
 (out / 'src/main.cpp').write_text(generated, encoding='utf-8', newline='\n')
@@ -102,6 +96,7 @@ subprocess.run([sys.executable, '-m', 'platformio', 'run', '-d', str(out)], cwd=
 data = (out / '.pio/build/esp32dev/firmware.bin').read_bytes()
 assert 0 < len(data) <= 0x140000 and a.version.encode() in data
 metadata = {'nodeId': a.node, 'version': a.version,
+            'otaBench': a.ota_bench, 'rejectBootHealth': a.reject_boot_health,
             'canaryStorageDiagnostics': a.storage_diagnostics,
             'productionSourceSha256': hashlib.sha256(source.encode()).hexdigest(),
             'candidateSourceSha256': hashlib.sha256(generated.encode()).hexdigest(),

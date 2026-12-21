@@ -35,6 +35,8 @@ p.add_argument('--fresh-baseline', action='store_true', help='Capture new acknow
 p.add_argument('--cycles', type=int, default=10, help='Use 10-cycle batches within the 15-minute setup window')
 p.add_argument('--wait-for-isolation', action='store_true', help='After AP join, wait up to 120s for browser-isolated.json in the new output directory')
 p.add_argument('--manual-isolation', action='store_true', help='Show a local operator prompt after AP join; works while chat has no Internet')
+p.add_argument('--concurrent-clients', type=int, choices=[0, 3], default=0,
+               help='Add three independent visible-page clients during streaming and journal scans')
 a = p.parse_args()
 if not 4 <= a.cycles <= 60:
     p.error('Use 4ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“60 cycles')
@@ -49,6 +51,10 @@ out = Path(a.output)
 out.mkdir(parents=True, exist_ok=False)
 e = {'nodeId': node, 'version': a.version, 'startedEpoch': time.time(),
      'states': [], 'messages': [], 'diagnostics': [], 'requests': [], 'exports': []}
+e['concurrentClients'] = a.concurrent_clients
+clients_stop = threading.Event()
+clients = []
+client_results = []
 stop = threading.Event()
 diagnostic_pending = threading.Event()
 errors = []
@@ -84,6 +90,11 @@ original_prefix = re.search(r'Subnet Prefix:\s*([0-9./]+)', original_ipv4)
 assert original_prefix, 'Original network needs an IPv4 route before testing'
 original_prefix = original_prefix[1]
 e['originalIpv4Prefix'] = original_prefix
+(out / 'run-context.json').write_text(json.dumps({
+    'nodeId': node, 'startedEpoch': e['startedEpoch'], 'originalNetwork': original_network,
+    'originalIpv4Prefix': original_prefix, 'temporaryProfileName': profile_name,
+    'note': 'Recovery context only; no test pass implied'
+}, indent=2), encoding='utf-8')
 
 def run_network(args, timeout):
     return subprocess.run(args, capture_output=True, text=True, timeout=timeout)
@@ -223,6 +234,36 @@ def export(label):
     e['exports'].append({'label': label, 'sha256': hashlib.sha256(body).hexdigest(), 'records': len(records), 'commonCount': len(common), 'trackedThirtyPresentAndByteIdentical': True})
 
 
+def page_client(index):
+    """Separate connections, bounded retries; no browser or Wi-Fi automation here."""
+    client = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    result = {'client': index, 'successes': 0, 'busyResponses': 0, 'errors': []}
+    client_results.append(result)
+    clients_stop.wait(index * .7)
+    while not clients_stop.is_set():
+        try:
+            for path in ('/status', '/logs?limit=10'):
+                with client.open('http://192.168.4.1' + path, timeout=60) as response:
+                    raw = response.read()
+                    assert len(raw) == int(response.headers['Content-Length']), 'Concurrent body truncated'
+                    value = json.loads(raw)
+                    if path == '/status':
+                        assert value['nodeId'] == node
+                    else:
+                        assert len(value) == 10 and all(row['nodeId'] == node for row in value)
+                        result['successes'] += 1
+            clients_stop.wait(5)
+        except urllib.error.HTTPError as error:
+            if error.code != 503:
+                result['errors'].append(str(error))
+                return
+            result['busyResponses'] += 1
+            clients_stop.wait(2 + index * .3)
+        except BaseException as error:
+            result['errors'].append(type(error).__name__ + ': ' + str(error))
+            return
+
+
 reader = None
 failure = None
 try:
@@ -273,6 +314,18 @@ try:
     settings.pop('token', None)
     e['settings'] = settings
     assert settings['node'] == node and settings['version'] == a.version
+    if a.concurrent_clients:
+        for invalid in ('0', '31', '-1', 'abc', '100', ''):
+            try:
+                get('/logs?limit=' + invalid, allow_retry=False)
+            except urllib.error.HTTPError as error:
+                assert error.code == 400, 'Invalid log limit must return 400'
+            else:
+                raise AssertionError('Invalid log limit accepted')
+        for limit in (1, 10, 30):
+            rows = json.loads(get('/logs?limit=' + str(limit)))
+            assert len(rows) == limit and all(row['nodeId'] == node for row in rows)
+        e['boundedLogLimitsPassed'] = True
     if a.fresh_baseline:
         deadline = time.monotonic() + 90
         while json.loads(get('/status'))['pending'] != 0:
@@ -298,6 +351,10 @@ try:
         (out / 'baseline.json').write_text(json.dumps(baseline, indent=2), encoding='utf-8')
         e['freshBaselineCaptured'] = True
     export('before-stress')
+    for index in range(a.concurrent_clients):
+        client = threading.Thread(target=page_client, args=(index,), daemon=True)
+        clients.append(client)
+        client.start()
     for i in range(a.cycles):
         if i in (0, a.cycles // 2):
             command('ota-check')
@@ -323,6 +380,10 @@ try:
                 raise
             get('/status')  # Recover/verify the AP route before retrying setup.
             time.sleep(2)
+        except urllib.error.HTTPError as error:
+            if error.code != 503 or attempt == 7:
+                raise
+            time.sleep(3)
     assert len(json.loads(get('/logs'))) == 30
     export('after-stress')
     diagnostic_pending.set()
@@ -336,6 +397,12 @@ try:
     diagnostic_pending.clear()
     assert e['diagnostics'] and e['diagnostics'][-1]['records'] == e['diagnostics'][-1]['valid'] == 256
     assert e['diagnostics'][-1]['invalid'] == 0
+    clients_stop.set()
+    for client in clients:
+        client.join(65)
+    e['concurrentClientResults'] = client_results
+    assert all(not client.is_alive() for client in clients), 'Concurrent client did not stop'
+    assert all(row['successes'] >= 2 and not row['errors'] for row in client_results), 'Concurrent client fairness/integrity failed'
     healthy_reader()
     assert any('OTA canary: stable fleet version inspected' in x['text'] for x in e['messages']), 'Successful OTA manifest TLS probe required'
     assert any('Telemetry HTTP 200' in x['text'] for x in e['messages']), 'Successful telemetry during test required'
@@ -346,6 +413,10 @@ except BaseException as error:
     e['failureLine'] = traceback.extract_tb(error.__traceback__)[-1].lineno
     failure = error
 finally:
+    clients_stop.set()
+    for client in clients:
+        client.join(65)
+    e['concurrentClientResults'] = client_results
     stop.set()
     if reader:
         reader.join(3)

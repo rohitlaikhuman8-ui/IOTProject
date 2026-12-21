@@ -68,6 +68,7 @@ constexpr uint32_t CloudTimeout = 90000;
 // Measured worst-case use was <4.5 KiB per network worker. Eight KiB leaves
 // >3.5 KiB margin per worker and returns another 4 KiB to Wi-Fi/TLS heap.
 constexpr uint32_t NetworkTaskStackBytes = 8192;
+constexpr uint32_t UploadTaskStackBytes = 12288;
 
 SemaphoreHandle_t filesystemMutex, handshakeMutex;
 esp_http_client_handle_t cloudClient = nullptr;
@@ -1782,7 +1783,7 @@ void setup() {
       }
       vTaskDelay(pdMS_TO_TICKS(50));
     }
-  }, "fleetUpload", NetworkTaskStackBytes, nullptr, 1, &networkTaskHandle, 1);
+  }, "fleetUpload", UploadTaskStackBytes, nullptr, 1, &networkTaskHandle, 1);
   xTaskCreatePinnedToCore([](void *) {
     esp_task_wdt_add(nullptr);
     for (;;) {

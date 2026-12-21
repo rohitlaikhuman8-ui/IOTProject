@@ -1,4 +1,4 @@
-**Concurrent portal/journal repair in progress:** [Changes, operating procedure and individual OTA acceptance status](docs/MULTITAB-JOURNAL-AND-OTA.md). Earlier single-client passes do not close the concurrent-load issue.
+**December 21: production-proxy OTA stack repair in progress.** The cache/journal repair passed Node 4 and Node 1 bench runs. Vercel OTA testing measured only 1,896 bytes of upload-task stack margin, so Node 1 now runs a candidate with a 12 KiB upload stack for retesting. The shared fleet release remains unchanged. [Results, procedures and remaining checks](docs/MULTITAB-JOURNAL-AND-OTA.md).
 
 **December 20 Node 1 bench acceptance passed:** [V12 repair, twenty stress cycles across restart, exact record retention and final Atlas/queue checks](docs/NODE1-HARNESS-ACCEPTANCE-2026-12-19.md). Node 1 is logging normally. The fix remains on `codex/node1-tls-memory-fix`; subsequent individual-node updates are tracked below, and the stable fleet manifest is unchanged. This limited bench result does not certify endurance or physical brownout/write-interruption tests.
 

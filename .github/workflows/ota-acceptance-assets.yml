@@ -2,7 +2,7 @@ name: Publish isolated OTA test binaries
 on:
   push:
     branches: [codex/ota-acceptance-assets]
-    paths: ['docs/ota/v16/**', '.github/workflows/ota-acceptance-assets.yml']
+    paths: ['docs/ota/**', '.github/workflows/ota-acceptance-assets.yml']
 permissions:
   contents: write
 jobs:
@@ -16,22 +16,26 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for role in healthy rollback; do
-            meta="docs/ota/v16/$role-build.json"
+          shopt -s nullglob
+          metadata=(docs/ota/v*/healthy-build.json docs/ota/v*/rollback-build.json)
+          [[ "${#metadata[@]}" -ge 2 ]]
+          for meta in "${metadata[@]}"; do
+            dir="$(dirname "$meta")"
+            role="$(basename "$meta" -build.json)"
             version="$(jq -r .version "$meta")"
             expected="$(jq -r .sha256 "$meta")"
             size="$(jq -r .bytes "$meta")"
-            actual="$(sha256sum "docs/ota/v16/$role.bin" | cut -d ' ' -f1)"
+            actual="$(sha256sum "$dir/$role.bin" | cut -d ' ' -f1)"
             [[ "$version" =~ ^[0-9a-f]{40}$ ]]
             [[ "$actual" == "$expected" ]]
-            [[ "$(wc -c < "docs/ota/v16/$role.bin")" -eq "$size" ]]
+            [[ "$(wc -c < "$dir/$role.bin")" -eq "$size" ]]
             bin="esp32dev-$version.bin"
             tag="fleet-$version"
             if gh release view "$tag" >/dev/null 2>&1; then
               gh release download "$tag" --pattern "$bin"
               [[ "$(sha256sum "$bin" | cut -d ' ' -f1)" == "$expected" ]]
             else
-              cp "docs/ota/v16/$role.bin" "$bin"
+              cp "$dir/$role.bin" "$bin"
               gh release create "$tag" "$bin" --target "$GITHUB_SHA" --latest=false --prerelease \
                 --title "Isolated OTA acceptance: $role" \
                 --notes "Acceptance fixture only. Does not change the shared firmware-latest manifest."

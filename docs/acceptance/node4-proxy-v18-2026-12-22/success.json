@@ -1,0 +1,1677 @@
+{
+  "nodeId": "esp32-3013a5f4e9d4",
+  "case": "success",
+  "runningVersion": "fleet-portal-cache-v18",
+  "targetVersion": "2273e52bb225dc6144d1ab79c047f550a78f05c7",
+  "startedEpoch": 1797920385.6551778,
+  "states": [
+    {
+      "hostEpoch": 1797920408.20953,
+      "status": {
+        "nodeId": "esp32-3013a5f4e9d4",
+        "version": "fleet-portal-cache-v18",
+        "portalCacheHits": 0,
+        "portalCacheBuilds": 0,
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-3013a5f4e9d4",
+          "revision": "n4-20261126-v1",
+          "bias": [
+            0.251419,
+            0.376085,
+            -0.468513
+          ],
+          "scale": [
+            0.977386,
+            0.963646,
+            0.997382
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -26,
+        "ip": "10.101.116.153",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 111,
+        "logRecords": 256,
+        "stackFreeBytes": 5228,
+        "uploadStackFreeBytes": 8920,
+        "heartbeatStackFreeBytes": 5384,
+        "freeHeap": 107088,
+        "freeInternal8bit": 67924,
+        "largestInternal8bit": 57332,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 6,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": false,
+        "timeIst": "2026-12-22 11:50:08 IST",
+        "pendingRecords": 2,
+        "lastCloudAgeMs": 222
+      }
+    },
+    {
+      "hostEpoch": 1797920413.241749,
+      "status": {
+        "nodeId": "esp32-3013a5f4e9d4",
+        "version": "fleet-portal-cache-v18",
+        "portalCacheHits": 0,
+        "portalCacheBuilds": 0,
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-3013a5f4e9d4",
+          "revision": "n4-20261126-v1",
+          "bias": [
+            0.251419,
+            0.376085,
+            -0.468513
+          ],
+          "scale": [
+            0.977386,
+            0.963646,
+            0.997382
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -25,
+        "ip": "10.101.116.153",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 109,
+        "logRecords": 256,
+        "stackFreeBytes": 5228,
+        "uploadStackFreeBytes": 6248,
+        "heartbeatStackFreeBytes": 5384,
+        "freeHeap": 105496,
+        "freeInternal8bit": 66332,
+        "largestInternal8bit": 63476,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 10,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": false,
+        "timeIst": "2026-12-22 11:50:13 IST",
+        "pendingRecords": 1,
+        "lastCloudAgeMs": 4013
+      }
+    },
+    {
+      "hostEpoch": 1797920418.5121694,
+      "status": {
+        "nodeId": "esp32-3013a5f4e9d4",
+        "version": "fleet-portal-cache-v18",
+        "portalCacheHits": 0,
+        "portalCacheBuilds": 0,
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-3013a5f4e9d4",
+          "revision": "n4-20261126-v1",
+          "bias": [
+            0.251419,
+            0.376085,
+            -0.468513
+          ],
+          "scale": [
+            0.977386,
+            0.963646,
+            0.997382
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -22,
+        "ip": "10.101.116.153",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 107,
+        "logRecords": 256,
+        "stackFreeBytes": 5228,
+        "uploadStackFreeBytes": 5992,
+        "heartbeatStackFreeBytes": 5384,
+        "freeHeap": 107332,
+        "freeInternal8bit": 68168,
+        "largestInternal8bit": 57332,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 10,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": false,
+        "timeIst": "2026-12-22 11:50:18 IST",
+        "pendingRecords": 2,
+        "lastCloudAgeMs": 9283
+      }
+    },
+    {
+      "hostEpoch": 1797920423.3989747,
+      "status": {
+        "nodeId": "esp32-3013a5f4e9d4",
+        "version": "fleet-portal-cache-v18",
+        "portalCacheHits": 0,
+        "portalCacheBuilds": 0,
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-3013a5f4e9d4",
+          "revision": "n4-20261126-v1",
+          "bias": [
+            0.251419,
+            0.376085,
+            -0.468513
+          ],
+          "scale": [
+            0.977386,
+            0.963646,
+            0.997382
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -20,
+        "ip": "10.101.116.153",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 111,
+        "logRecords": 256,
+        "stackFreeBytes": 5228,
+        "uploadStackFreeBytes": 5992,
+        "heartbeatStackFreeBytes": 5384,
+        "freeHeap": 105252,
+        "freeInternal8bit": 66088,
+        "largestInternal8bit": 57332,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 10,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": false,
+        "timeIst": "2026-12-22 11:50:23 IST",
+        "pendingRecords": 2,
+        "lastCloudAgeMs": 14155
+      }
+    },
+    {
+      "hostEpoch": 1797920428.4321127,
+      "status": {
+        "nodeId": "esp32-3013a5f4e9d4",
+        "version": "fleet-portal-cache-v18",
+        "portalCacheHits": 0,
+        "portalCacheBuilds": 0,
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-3013a5f4e9d4",
+          "revision": "n4-20261126-v1",
+          "bias": [
+            0.251419,
+            0.376085,
+            -0.468513
+          ],
+          "scale": [
+            0.977386,
+            0.963646,
+            0.997382
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -22,
+        "ip": "10.101.116.153",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 111,
+        "logRecords": 256,
+        "stackFreeBytes": 5228,
+        "uploadStackFreeBytes": 5992,
+        "heartbeatStackFreeBytes": 5384,
+        "freeHeap": 107344,
+        "freeInternal8bit": 68180,
+        "largestInternal8bit": 57332,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 10,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": false,
+        "timeIst": "2026-12-22 11:50:28 IST",
+        "pendingRecords": 3,
+        "lastCloudAgeMs": 19203
+      }
+    },
+    {
+      "hostEpoch": 1797920433.4586298,
+      "status": {
+        "nodeId": "esp32-3013a5f4e9d4",
+        "version": "fleet-portal-cache-v18",
+        "portalCacheHits": 0,
+        "portalCacheBuilds": 0,
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-3013a5f4e9d4",
+          "revision": "n4-20261126-v1",
+          "bias": [
+            0.251419,
+            0.376085,
+            -0.468513
+          ],
+          "scale": [
+            0.977386,
+            0.963646,
+            0.997382
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -21,
+        "ip": "10.101.116.153",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 111,
+        "logRecords": 256,
+        "stackFreeBytes": 5228,
+        "uploadStackFreeBytes": 5992,
+        "heartbeatStackFreeBytes": 5384,
+        "freeHeap": 107344,
+        "freeInternal8bit": 68180,
+        "largestInternal8bit": 57332,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 10,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": false,
+        "timeIst": "2026-12-22 11:50:33 IST",
+        "pendingRecords": 3,
+        "lastCloudAgeMs": 24228
+      }
+    },
+    {
+      "hostEpoch": 1797920438.684478,
+      "status": {
+        "nodeId": "esp32-3013a5f4e9d4",
+        "version": "fleet-portal-cache-v18",
+        "portalCacheHits": 0,
+        "portalCacheBuilds": 0,
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-3013a5f4e9d4",
+          "revision": "n4-20261126-v1",
+          "bias": [
+            0.251419,
+            0.376085,
+            -0.468513
+          ],
+          "scale": [
+            0.977386,
+            0.963646,
+            0.997382
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -21,
+        "ip": "10.101.116.153",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 111,
+        "logRecords": 256,
+        "stackFreeBytes": 5228,
+        "uploadStackFreeBytes": 5992,
+        "heartbeatStackFreeBytes": 5384,
+        "freeHeap": 105628,
+        "freeInternal8bit": 66464,
+        "largestInternal8bit": 53236,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 10,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": true,
+        "timeIst": "2026-12-22 11:50:38 IST",
+        "pendingRecords": 4,
+        "lastCloudAgeMs": 29255
+      }
+    },
+    {
+      "hostEpoch": 1797920443.5067046,
+      "status": {
+        "nodeId": "esp32-3013a5f4e9d4",
+        "version": "fleet-portal-cache-v18",
+        "portalCacheHits": 0,
+        "portalCacheBuilds": 0,
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-3013a5f4e9d4",
+          "revision": "n4-20261126-v1",
+          "bias": [
+            0.251419,
+            0.376085,
+            -0.468513
+          ],
+          "scale": [
+            0.977386,
+            0.963646,
+            0.997382
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -26,
+        "ip": "10.101.116.153",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 109,
+        "logRecords": 256,
+        "stackFreeBytes": 5228,
+        "uploadStackFreeBytes": 5992,
+        "heartbeatStackFreeBytes": 5384,
+        "freeHeap": 101892,
+        "freeInternal8bit": 62728,
+        "largestInternal8bit": 55284,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 10,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": false,
+        "timeIst": "2026-12-22 11:50:43 IST",
+        "pendingRecords": 4,
+        "lastCloudAgeMs": 34269
+      }
+    },
+    {
+      "hostEpoch": 1797920448.4952676,
+      "status": {
+        "nodeId": "esp32-3013a5f4e9d4",
+        "version": "fleet-portal-cache-v18",
+        "portalCacheHits": 0,
+        "portalCacheBuilds": 0,
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-3013a5f4e9d4",
+          "revision": "n4-20261126-v1",
+          "bias": [
+            0.251419,
+            0.376085,
+            -0.468513
+          ],
+          "scale": [
+            0.977386,
+            0.963646,
+            0.997382
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -20,
+        "ip": "10.101.116.153",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 111,
+        "logRecords": 256,
+        "stackFreeBytes": 5228,
+        "uploadStackFreeBytes": 5992,
+        "heartbeatStackFreeBytes": 5384,
+        "freeHeap": 107324,
+        "freeInternal8bit": 68160,
+        "largestInternal8bit": 57332,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 10,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": false,
+        "timeIst": "2026-12-22 11:50:48 IST",
+        "pendingRecords": 5,
+        "lastCloudAgeMs": 39264
+      }
+    },
+    {
+      "hostEpoch": 1797920453.5393653,
+      "status": {
+        "nodeId": "esp32-3013a5f4e9d4",
+        "version": "fleet-portal-cache-v18",
+        "portalCacheHits": 0,
+        "portalCacheBuilds": 0,
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-3013a5f4e9d4",
+          "revision": "n4-20261126-v1",
+          "bias": [
+            0.251419,
+            0.376085,
+            -0.468513
+          ],
+          "scale": [
+            0.977386,
+            0.963646,
+            0.997382
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -21,
+        "ip": "10.101.116.153",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 111,
+        "logRecords": 256,
+        "stackFreeBytes": 5228,
+        "uploadStackFreeBytes": 5992,
+        "heartbeatStackFreeBytes": 5384,
+        "freeHeap": 107324,
+        "freeInternal8bit": 68160,
+        "largestInternal8bit": 57332,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 10,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": true,
+        "timeIst": "2026-12-22 11:50:53 IST",
+        "pendingRecords": 5,
+        "lastCloudAgeMs": 44287
+      }
+    },
+    {
+      "hostEpoch": 1797920466.3355393,
+      "status": {
+        "nodeId": "esp32-3013a5f4e9d4",
+        "version": "2273e52bb225dc6144d1ab79c047f550a78f05c7",
+        "portalCacheHits": 0,
+        "portalCacheBuilds": 0,
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-3013a5f4e9d4",
+          "revision": "n4-20261126-v1",
+          "bias": [
+            0.251419,
+            0.376085,
+            -0.468513
+          ],
+          "scale": [
+            0.977386,
+            0.963646,
+            0.997382
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": false,
+        "wifiAssociated": false,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": true,
+        "ssid": "Sensor Testing",
+        "rssi": 0,
+        "ip": "0.0.0.0",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 111,
+        "logRecords": 256,
+        "stackFreeBytes": 5436,
+        "uploadStackFreeBytes": 11720,
+        "heartbeatStackFreeBytes": 7496,
+        "freeHeap": 133272,
+        "freeInternal8bit": 94108,
+        "largestInternal8bit": 90100,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 0,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 0,
+        "pendingVerification": true,
+        "ledOn": true,
+        "timeIst": "2026-12-22 11:51:06 IST",
+        "pendingRecords": 7,
+        "lastCloudAgeMs": 0
+      }
+    },
+    {
+      "hostEpoch": 1797920466.4779758,
+      "status": {
+        "nodeId": "esp32-3013a5f4e9d4",
+        "version": "2273e52bb225dc6144d1ab79c047f550a78f05c7",
+        "portalCacheHits": 0,
+        "portalCacheBuilds": 0,
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-3013a5f4e9d4",
+          "revision": "n4-20261126-v1",
+          "bias": [
+            0.251419,
+            0.376085,
+            -0.468513
+          ],
+          "scale": [
+            0.977386,
+            0.963646,
+            0.997382
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": false,
+        "wifiAssociated": false,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": true,
+        "ssid": "Sensor Testing",
+        "rssi": 0,
+        "ip": "0.0.0.0",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 111,
+        "logRecords": 256,
+        "stackFreeBytes": 5436,
+        "uploadStackFreeBytes": 11720,
+        "heartbeatStackFreeBytes": 7496,
+        "freeHeap": 133272,
+        "freeInternal8bit": 94108,
+        "largestInternal8bit": 90100,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 0,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 0,
+        "pendingVerification": true,
+        "ledOn": false,
+        "timeIst": "2026-12-22 11:51:06 IST",
+        "pendingRecords": 7,
+        "lastCloudAgeMs": 0
+      }
+    },
+    {
+      "hostEpoch": 1797920468.6308606,
+      "status": {
+        "nodeId": "esp32-3013a5f4e9d4",
+        "version": "2273e52bb225dc6144d1ab79c047f550a78f05c7",
+        "portalCacheHits": 0,
+        "portalCacheBuilds": 0,
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-3013a5f4e9d4",
+          "revision": "n4-20261126-v1",
+          "bias": [
+            0.251419,
+            0.376085,
+            -0.468513
+          ],
+          "scale": [
+            0.977386,
+            0.963646,
+            0.997382
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -22,
+        "ip": "10.101.116.153",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 109,
+        "logRecords": 256,
+        "stackFreeBytes": 5436,
+        "uploadStackFreeBytes": 9032,
+        "heartbeatStackFreeBytes": 6392,
+        "freeHeap": 109636,
+        "freeInternal8bit": 70472,
+        "largestInternal8bit": 65524,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 2,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": true,
+        "ledOn": true,
+        "timeIst": "2026-12-22 11:51:08 IST",
+        "pendingRecords": 7,
+        "lastCloudAgeMs": 0
+      }
+    },
+    {
+      "hostEpoch": 1797920473.63695,
+      "status": {
+        "nodeId": "esp32-3013a5f4e9d4",
+        "version": "2273e52bb225dc6144d1ab79c047f550a78f05c7",
+        "portalCacheHits": 0,
+        "portalCacheBuilds": 0,
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-3013a5f4e9d4",
+          "revision": "n4-20261126-v1",
+          "bias": [
+            0.251419,
+            0.376085,
+            -0.468513
+          ],
+          "scale": [
+            0.977386,
+            0.963646,
+            0.997382
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -22,
+        "ip": "10.101.116.153",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 110,
+        "logRecords": 256,
+        "stackFreeBytes": 5436,
+        "uploadStackFreeBytes": 9032,
+        "heartbeatStackFreeBytes": 5560,
+        "freeHeap": 108748,
+        "freeInternal8bit": 69584,
+        "largestInternal8bit": 65524,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 2,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": true,
+        "ledOn": true,
+        "timeIst": "2026-12-22 11:51:13 IST",
+        "pendingRecords": 4,
+        "lastCloudAgeMs": 928
+      }
+    },
+    {
+      "hostEpoch": 1797920478.7308867,
+      "status": {
+        "nodeId": "esp32-3013a5f4e9d4",
+        "version": "2273e52bb225dc6144d1ab79c047f550a78f05c7",
+        "portalCacheHits": 0,
+        "portalCacheBuilds": 0,
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-3013a5f4e9d4",
+          "revision": "n4-20261126-v1",
+          "bias": [
+            0.251419,
+            0.376085,
+            -0.468513
+          ],
+          "scale": [
+            0.977386,
+            0.963646,
+            0.997382
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -23,
+        "ip": "10.101.116.153",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 110,
+        "logRecords": 256,
+        "stackFreeBytes": 5436,
+        "uploadStackFreeBytes": 9032,
+        "heartbeatStackFreeBytes": 5560,
+        "freeHeap": 108752,
+        "freeInternal8bit": 69588,
+        "largestInternal8bit": 65524,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 2,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": true,
+        "ledOn": false,
+        "timeIst": "2026-12-22 11:51:18 IST",
+        "pendingRecords": 5,
+        "lastCloudAgeMs": 6022
+      }
+    },
+    {
+      "hostEpoch": 1797920483.80308,
+      "status": {
+        "nodeId": "esp32-3013a5f4e9d4",
+        "version": "2273e52bb225dc6144d1ab79c047f550a78f05c7",
+        "portalCacheHits": 0,
+        "portalCacheBuilds": 0,
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-3013a5f4e9d4",
+          "revision": "n4-20261126-v1",
+          "bias": [
+            0.251419,
+            0.376085,
+            -0.468513
+          ],
+          "scale": [
+            0.977386,
+            0.963646,
+            0.997382
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -22,
+        "ip": "10.101.116.153",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 109,
+        "logRecords": 256,
+        "stackFreeBytes": 5436,
+        "uploadStackFreeBytes": 9032,
+        "heartbeatStackFreeBytes": 4344,
+        "freeHeap": 105932,
+        "freeInternal8bit": 66768,
+        "largestInternal8bit": 63476,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 28676,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 4,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": true,
+        "ledOn": false,
+        "timeIst": "2026-12-22 11:51:23 IST",
+        "pendingRecords": 5,
+        "lastCloudAgeMs": 11091
+      }
+    },
+    {
+      "hostEpoch": 1797920488.8395255,
+      "status": {
+        "nodeId": "esp32-3013a5f4e9d4",
+        "version": "2273e52bb225dc6144d1ab79c047f550a78f05c7",
+        "portalCacheHits": 0,
+        "portalCacheBuilds": 0,
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-3013a5f4e9d4",
+          "revision": "n4-20261126-v1",
+          "bias": [
+            0.251419,
+            0.376085,
+            -0.468513
+          ],
+          "scale": [
+            0.977386,
+            0.963646,
+            0.997382
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -22,
+        "ip": "10.101.116.153",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 109,
+        "logRecords": 256,
+        "stackFreeBytes": 5436,
+        "uploadStackFreeBytes": 9032,
+        "heartbeatStackFreeBytes": 4344,
+        "freeHeap": 111316,
+        "freeInternal8bit": 72152,
+        "largestInternal8bit": 63476,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 4,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": true,
+        "timeIst": "2026-12-22 11:51:28 IST",
+        "pendingRecords": 6,
+        "lastCloudAgeMs": 1794
+      }
+    },
+    {
+      "hostEpoch": 1797920493.9366493,
+      "status": {
+        "nodeId": "esp32-3013a5f4e9d4",
+        "version": "2273e52bb225dc6144d1ab79c047f550a78f05c7",
+        "portalCacheHits": 0,
+        "portalCacheBuilds": 0,
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-3013a5f4e9d4",
+          "revision": "n4-20261126-v1",
+          "bias": [
+            0.251419,
+            0.376085,
+            -0.468513
+          ],
+          "scale": [
+            0.977386,
+            0.963646,
+            0.997382
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -21,
+        "ip": "10.101.116.153",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 110,
+        "logRecords": 256,
+        "stackFreeBytes": 5436,
+        "uploadStackFreeBytes": 9032,
+        "heartbeatStackFreeBytes": 4344,
+        "freeHeap": 108868,
+        "freeInternal8bit": 69736,
+        "largestInternal8bit": 63476,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 4,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": true,
+        "timeIst": "2026-12-22 11:51:34 IST",
+        "pendingRecords": 3,
+        "lastCloudAgeMs": 493
+      }
+    },
+    {
+      "hostEpoch": 1797920498.9509413,
+      "status": {
+        "nodeId": "esp32-3013a5f4e9d4",
+        "version": "2273e52bb225dc6144d1ab79c047f550a78f05c7",
+        "portalCacheHits": 0,
+        "portalCacheBuilds": 0,
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-3013a5f4e9d4",
+          "revision": "n4-20261126-v1",
+          "bias": [
+            0.251419,
+            0.376085,
+            -0.468513
+          ],
+          "scale": [
+            0.977386,
+            0.963646,
+            0.997382
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -22,
+        "ip": "10.101.116.153",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 110,
+        "logRecords": 256,
+        "stackFreeBytes": 5388,
+        "uploadStackFreeBytes": 9000,
+        "heartbeatStackFreeBytes": 4344,
+        "freeHeap": 111328,
+        "freeInternal8bit": 72164,
+        "largestInternal8bit": 63476,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 4,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": true,
+        "timeIst": "2026-12-22 11:51:39 IST",
+        "pendingRecords": 0,
+        "lastCloudAgeMs": 1049
+      }
+    },
+    {
+      "hostEpoch": 1797920520.2417185,
+      "status": {
+        "nodeId": "esp32-3013a5f4e9d4",
+        "version": "2273e52bb225dc6144d1ab79c047f550a78f05c7",
+        "portalCacheHits": 0,
+        "portalCacheBuilds": 0,
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-3013a5f4e9d4",
+          "revision": "n4-20261126-v1",
+          "bias": [
+            0.251419,
+            0.376085,
+            -0.468513
+          ],
+          "scale": [
+            0.977386,
+            0.963646,
+            0.997382
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -22,
+        "ip": "10.101.116.153",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 110,
+        "logRecords": 256,
+        "stackFreeBytes": 4092,
+        "uploadStackFreeBytes": 9000,
+        "heartbeatStackFreeBytes": 4344,
+        "freeHeap": 114668,
+        "freeInternal8bit": 75504,
+        "largestInternal8bit": 65524,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 6,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": false,
+        "timeIst": "2026-12-22 11:52:00 IST",
+        "pendingRecords": 1,
+        "lastCloudAgeMs": 22339
+      }
+    },
+    {
+      "hostEpoch": 1797920525.1397586,
+      "status": {
+        "nodeId": "esp32-3013a5f4e9d4",
+        "version": "2273e52bb225dc6144d1ab79c047f550a78f05c7",
+        "portalCacheHits": 0,
+        "portalCacheBuilds": 0,
+        "calibration": {
+          "enabled": true,
+          "nodeId": "esp32-3013a5f4e9d4",
+          "revision": "n4-20261126-v1",
+          "bias": [
+            0.251419,
+            0.376085,
+            -0.468513
+          ],
+          "scale": [
+            0.977386,
+            0.963646,
+            0.997382
+          ]
+        },
+        "storageReady": true,
+        "sensorAddress": 83,
+        "wifiConnected": true,
+        "wifiAssociated": true,
+        "wifiMode": 3,
+        "apClients": 0,
+        "portalStationPaused": false,
+        "portalStationProbe": false,
+        "ssid": "Sensor Testing",
+        "rssi": -22,
+        "ip": "10.101.116.153",
+        "portalActive": true,
+        "portalAutomatic": false,
+        "touchRaw": 110,
+        "logRecords": 256,
+        "stackFreeBytes": 4092,
+        "uploadStackFreeBytes": 9000,
+        "heartbeatStackFreeBytes": 4344,
+        "freeHeap": 111092,
+        "freeInternal8bit": 71928,
+        "largestInternal8bit": 61428,
+        "allocationFailures": 0,
+        "lastAllocationBytes": 0,
+        "lastAllocationCaps": 0,
+        "lastAllocationTrace": [],
+        "lastCloudEspError": 0,
+        "lastCloudSocketError": 0,
+        "tlsRecordUses": 6,
+        "tlsRecordMisses": 0,
+        "tlsRecordsInUse": 2,
+        "pendingVerification": false,
+        "ledOn": true,
+        "timeIst": "2026-12-22 11:52:05 IST",
+        "pendingRecords": 0,
+        "lastCloudAgeMs": 821
+      }
+    }
+  ],
+  "messages": [
+    {
+      "hostEpoch": 1797920408.0211177,
+      "text": "Cloud transport error: esp=ESP_ERR_HTTP_FETCH_HEADER socket=0 free8=74628 largest8=61428 allocationsFailed=0 lastAllocation=0 caps=0"
+    },
+    {
+      "hostEpoch": 1797920408.0211177,
+      "text": "Cloud request /v1/heartbeat: HTTP -1 in 10025 ms"
+    },
+    {
+      "hostEpoch": 1797920408.0211177,
+      "text": "Heartbeat HTTP -1"
+    },
+    {
+      "hostEpoch": 1797920408.0211177,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 3528 ms"
+    },
+    {
+      "hostEpoch": 1797920408.0211177,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920408.0211177,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 811 ms"
+    },
+    {
+      "hostEpoch": 1797920408.0211177,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920408.0211177,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 829 ms"
+    },
+    {
+      "hostEpoch": 1797920408.0211177,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920408.0211177,
+      "text": "Cloud transport error: esp=ESP_ERR_HTTP_FETCH_HEADER socket=0 free8=70580 largest8=57332 allocationsFailed=0 lastAllocation=0 caps=0"
+    },
+    {
+      "hostEpoch": 1797920408.0211177,
+      "text": "Cloud request /v1/heartbeat: HTTP -1 in 10038 ms"
+    },
+    {
+      "hostEpoch": 1797920408.0211177,
+      "text": "Heartbeat HTTP -1"
+    },
+    {
+      "hostEpoch": 1797920408.0221183,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 3670 ms"
+    },
+    {
+      "hostEpoch": 1797920408.0221183,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920408.0221183,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 1022 ms"
+    },
+    {
+      "hostEpoch": 1797920408.0221183,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920408.0221183,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 819 ms"
+    },
+    {
+      "hostEpoch": 1797920408.0221183,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920408.0221183,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 1020 ms"
+    },
+    {
+      "hostEpoch": 1797920408.0221183,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920408.063972,
+      "text": "OTA bench one-shot fixture scheduled; saved settings unchanged"
+    },
+    {
+      "hostEpoch": 1797920408.624746,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 720 ms"
+    },
+    {
+      "hostEpoch": 1797920408.624746,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920409.1409218,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 436 ms"
+    },
+    {
+      "hostEpoch": 1797920409.144005,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920409.144005,
+      "text": "OTA checking manifest"
+    },
+    {
+      "hostEpoch": 1797920411.5412066,
+      "text": "OTA HTTPS hop=0 status=200 length=-1"
+    },
+    {
+      "hostEpoch": 1797920411.5670838,
+      "text": "OTA manifest version=2273e52bb225dc6144d1ab79c047f550a78f05c7 running=fleet-portal-cache-v18"
+    },
+    {
+      "hostEpoch": 1797920416.514798,
+      "text": "OTA HTTPS hop=0 status=200 length=-1"
+    },
+    {
+      "hostEpoch": 1797920416.518079,
+      "text": "OTA response length unknown; enforcing manifest size=1246624"
+    },
+    {
+      "hostEpoch": 1797920419.526446,
+      "text": "OTA download 131072/1246624 bytes"
+    },
+    {
+      "hostEpoch": 1797920424.0164056,
+      "text": "OTA download 262144/1246624 bytes"
+    },
+    {
+      "hostEpoch": 1797920428.1920936,
+      "text": "OTA download 393216/1246624 bytes"
+    },
+    {
+      "hostEpoch": 1797920432.3303394,
+      "text": "OTA download 524288/1246624 bytes"
+    },
+    {
+      "hostEpoch": 1797920438.1107183,
+      "text": "OTA download 655360/1246624 bytes"
+    },
+    {
+      "hostEpoch": 1797920442.4599428,
+      "text": "OTA download 786432/1246624 bytes"
+    },
+    {
+      "hostEpoch": 1797920447.6999636,
+      "text": "OTA download 917504/1246624 bytes"
+    },
+    {
+      "hostEpoch": 1797920450.5253406,
+      "text": "OTA download 1048576/1246624 bytes"
+    },
+    {
+      "hostEpoch": 1797920454.4433956,
+      "text": "OTA download 1179648/1246624 bytes"
+    },
+    {
+      "hostEpoch": 1797920457.1537254,
+      "text": "OTA verified version=2273e52bb225dc6144d1ab79c047f550a78f05c7 bytes=1246624; restarting"
+    },
+    {
+      "hostEpoch": 1797920457.753871,
+      "text": "Node esp32-3013a5f4e9d4, firmware 2273e52bb225dc6144d1ab79c047f550a78f05c7, reset 3"
+    },
+    {
+      "hostEpoch": 1797920470.776164,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 2795 ms"
+    },
+    {
+      "hostEpoch": 1797920470.776164,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920471.394628,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 616 ms"
+    },
+    {
+      "hostEpoch": 1797920471.394628,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920471.8445988,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 448 ms"
+    },
+    {
+      "hostEpoch": 1797920471.8445988,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920472.62059,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 579 ms"
+    },
+    {
+      "hostEpoch": 1797920472.6215959,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920482.8343382,
+      "text": "Cloud transport error: esp=ESP_ERR_HTTP_FETCH_HEADER socket=0 free8=76156 largest8=65524 allocationsFailed=0 lastAllocation=0 caps=0"
+    },
+    {
+      "hostEpoch": 1797920482.8512416,
+      "text": "Cloud request /v1/telemetry: HTTP -1 in 10032 ms"
+    },
+    {
+      "hostEpoch": 1797920482.8542504,
+      "text": "Telemetry HTTP -1"
+    },
+    {
+      "hostEpoch": 1797920482.8542504,
+      "text": "Upload deferred (HTTP -1)"
+    },
+    {
+      "hostEpoch": 1797920486.1250458,
+      "text": "OTA boot confirmed: storage, sensor and cloud heartbeat healthy"
+    },
+    {
+      "hostEpoch": 1797920486.3628085,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 3506 ms"
+    },
+    {
+      "hostEpoch": 1797920486.3628085,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920486.9578595,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 537 ms"
+    },
+    {
+      "hostEpoch": 1797920486.9578595,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920491.4621108,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 624 ms"
+    },
+    {
+      "hostEpoch": 1797920491.4626148,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920492.0767367,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 609 ms"
+    },
+    {
+      "hostEpoch": 1797920492.0767367,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920492.6941748,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 615 ms"
+    },
+    {
+      "hostEpoch": 1797920492.6941748,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920493.356221,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 428 ms"
+    },
+    {
+      "hostEpoch": 1797920493.356221,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920494.1237798,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 518 ms"
+    },
+    {
+      "hostEpoch": 1797920494.1237798,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920494.7981343,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 427 ms"
+    },
+    {
+      "hostEpoch": 1797920494.7981343,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920496.1752303,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 455 ms"
+    },
+    {
+      "hostEpoch": 1797920496.1752303,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920497.1970255,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 692 ms"
+    },
+    {
+      "hostEpoch": 1797920497.1970255,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920497.813057,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 615 ms"
+    },
+    {
+      "hostEpoch": 1797920497.813057,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920516.494925,
+      "text": "Heartbeat HTTP -1"
+    },
+    {
+      "hostEpoch": 1797920522.7948153,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 2801 ms"
+    },
+    {
+      "hostEpoch": 1797920522.7948153,
+      "text": "Heartbeat HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920523.6534371,
+      "text": "Cloud request /v1/telemetry: HTTP 200 in 856 ms"
+    },
+    {
+      "hostEpoch": 1797920523.6534371,
+      "text": "Telemetry HTTP 200"
+    },
+    {
+      "hostEpoch": 1797920524.2311656,
+      "text": "Cloud request /v1/heartbeat: HTTP 200 in 576 ms"
+    },
+    {
+      "hostEpoch": 1797920524.232164,
+      "text": "Heartbeat HTTP 200"
+    }
+  ],
+  "diagnostics": [
+    {
+      "diagnostic": "storage-check",
+      "nodeId": "esp32-3013a5f4e9d4",
+      "records": 256,
+      "valid": 256,
+      "invalid": 0,
+      "elapsedMs": 19981,
+      "maximumReadMs": 125,
+      "usedBytes": 753664,
+      "totalBytes": 1441792,
+      "freeHeap": 125152,
+      "largestAllocation": 65524
+    }
+  ],
+  "initialStatus": {
+    "nodeId": "esp32-3013a5f4e9d4",
+    "version": "fleet-portal-cache-v18",
+    "portalCacheHits": 0,
+    "portalCacheBuilds": 0,
+    "calibration": {
+      "enabled": true,
+      "nodeId": "esp32-3013a5f4e9d4",
+      "revision": "n4-20261126-v1",
+      "bias": [
+        0.251419,
+        0.376085,
+        -0.468513
+      ],
+      "scale": [
+        0.977386,
+        0.963646,
+        0.997382
+      ]
+    },
+    "storageReady": true,
+    "sensorAddress": 83,
+    "wifiConnected": true,
+    "wifiAssociated": true,
+    "wifiMode": 3,
+    "apClients": 0,
+    "portalStationPaused": false,
+    "portalStationProbe": false,
+    "ssid": "Sensor Testing",
+    "rssi": -22,
+    "ip": "10.101.116.153",
+    "portalActive": true,
+    "portalAutomatic": false,
+    "touchRaw": 111,
+    "logRecords": 256,
+    "stackFreeBytes": 5228,
+    "uploadStackFreeBytes": 8920,
+    "heartbeatStackFreeBytes": 5384,
+    "freeHeap": 108648,
+    "freeInternal8bit": 69484,
+    "largestInternal8bit": 61428,
+    "allocationFailures": 0,
+    "lastAllocationBytes": 0,
+    "lastAllocationCaps": 0,
+    "lastAllocationTrace": [],
+    "lastCloudEspError": 0,
+    "lastCloudSocketError": 0,
+    "tlsRecordUses": 2,
+    "tlsRecordMisses": 0,
+    "tlsRecordsInUse": 2,
+    "pendingVerification": false,
+    "ledOn": true,
+    "timeIst": "2026-12-22 11:49:46 IST",
+    "pendingRecords": 2,
+    "lastCloudAgeMs": 13795
+  },
+  "productionProxyRequired": true,
+  "fixtureManifest": {
+    "version": "2273e52bb225dc6144d1ab79c047f550a78f05c7",
+    "sha256": "7aa752de4f7b3f7045b7ef59bbe422c0ed9fef32a2ed5f6af498a92ec9af7f30",
+    "size": 1246624,
+    "board": "esp32dev",
+    "storageSchema": 2,
+    "url": "https://esp32-fleet-iot-project3.vercel.app/v1/firmware?version=2273e52bb225dc6144d1ab79c047f550a78f05c7&sha256=7aa752de4f7b3f7045b7ef59bbe422c0ed9fef32a2ed5f6af498a92ec9af7f30&size=1246624",
+    "benchFixture": true,
+    "targetNodeId": "esp32-3013a5f4e9d4"
+  },
+  "fixtureManifestSha256": "b1995383a398e3c40b4c6ab0348c36e6d1517fa8dcdf07cf889a43a236bbb6ee",
+  "fixtureRevision": "4cf51a1711875b876856e50324f4be6c830b3156",
+  "manifestTransport": "vercel",
+  "fixtureUrl": "https://esp32-fleet-iot-project3.vercel.app/v1/firmware?fixtureNode=esp32-3013a5f4e9d4&fixtureCase=success&fixtureSet=v18",
+  "scheduledAfterLiveIdentityCheck": true,
+  "fixtureAttempts": [
+    {
+      "scheduledEpoch": 1797920408.0201373
+    }
+  ],
+  "caseProofEpoch": 1797920466.3355393,
+  "result": "PASS: scoped HTTPS success proof, expected confirmed firmware, retained calibration, fresh cloud and valid journal",
+  "completedEpoch": 1797920525.140758
+}

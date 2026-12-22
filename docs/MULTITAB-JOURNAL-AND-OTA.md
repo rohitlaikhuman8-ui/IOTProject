@@ -670,3 +670,115 @@ Node 4 is not currently detected over USB and requires connection before its
 12 KiB stack update/positive OTA/rollback/post-OTA checks can proceed.
 The temporary acceptance flag still needs removal/redeployment after completion,
 and a finalized fleet release has not been pushed to `main`.
+
+## Node 4 V18 update in progress
+
+After the corrected cable connection, Node 4 was verified on COM8 as
+`esp32-3013a5f4e9d4`, sensor 0x53, calibration `n4-20261126-v1`, confirmed V16.
+The first [baseline attempt](acceptance/node4-proxy-v18-2026-12-22/baseline-attempt-undrained.json)
+stopped because its queue did not drain in the capture window. No image was
+written, the test AP was closed and the laptop network restored. The device
+subsequently cleared its backlog and [sustained recovery](acceptance/node4-proxy-v18-2026-12-22/preinstall-drain.json)
+passed without changing its firmware or settings.
+
+The [fresh retry baseline](acceptance/node4-proxy-v18-2026-12-22/baseline.json)
+and [raw export](acceptance/node4-proxy-v18-2026-12-22/baseline.ndjson) captured
+256 records and thirty original protected IDs with successful cleanup. Only this
+complete retry is used for installation/retention. The existing authenticated
+Atlas-backed export API [returned all thirty once](acceptance/node4-proxy-v18-2026-12-22/export-protected-before.json)
+among a complete 531-record node/day snapshot, with sensor/motion/version/
+calibration/boot/capture fields matching the original local export. USB staging
+of the 12 KiB stack candidate is in progress; its confirmed V16 recovery image
+is verified before writing the inactive application slot.
+
+The Node 3 documentation commit is saved locally as `8436294`; two GitHub pushes
+timed out reaching github.com. This is a publishing/network failure, not a device
+flash failure. The branch is ahead of its remote until a later push succeeds.
+
+[Node 4 USB staging](acceptance/node4-proxy-v18-2026-12-22/usb-stage.json)
+verified the complete inactive image and preserved the prior confirmed V16 image
+plus boot/NVS/partition metadata before selecting NEW. Its [seed boot](acceptance/node4-proxy-v18-2026-12-22/seed-boot.json)
+confirmed only after Wi-Fi/cloud health returned; the queue reached zero and
+memory counters remained zero. Actual Vercel positive OTA is now running.
+
+[Node 4 actual Vercel OTA success](acceptance/node4-proxy-v18-2026-12-22/success.json)
+passed on its first scoped attempt: verified full image, confirmed healthy boot,
+retained calibration, cleared queue, fresh cloud and 256-valid/zero-invalid
+journal. Minimum main/upload/heartbeat stack margins were 4092/5992/4344 bytes,
+with zero observed allocation failures or TLS record misses. The
+[11:50 dashboard API checkpoint](acceptance/node4-proxy-v18-2026-12-22/fleet-progress-checkpoint.json)
+showed all four nodes online with sensors/storage ready; Node 4 was still on its
+seed during that snapshot, so it is not the final cohort-state proof. Node 4's
+health-timeout rollback and post-OTA concurrent/cache/retention/recovery checks
+are now the remaining hardware gates for this campaign.
+
+[Node 4 health-timeout rollback](acceptance/node4-proxy-v18-2026-12-22/rollback.json)
+passed on the third bounded attempt. The first two transfers stalled with
+951,520 and 640,224 bytes remaining; both were safely aborted without activating
+an incomplete image. Normal uploads recovered between attempts. The third
+verified the full target, booted pending verification and automatically returned
+to the previous confirmed image after the deliberate health timeout. It resumed
+cloud reporting and passed a 256-valid/zero-invalid journal scan. Minimum
+main/upload/heartbeat stack margins were 4092/5992/4312 bytes, with zero observed
+allocation failures/TLS record misses. Post-OTA portal/retention/recovery checks
+remain in progress.
+
+A [production-source build check](acceptance/node4-proxy-v18-2026-12-22/production-build-only.json)
+also passed without generated test hooks. It compiled the unchanged accepted
+source SHA256 `a22b8ae7a97539d7e12db35b899716281a13652d1c7c4e34f46fc3c8cfe6e337`,
+using existing pinned dependencies. Binary size was 1,244,736 bytes; static RAM
+94,412 bytes, code report 1,238,165/1,310,720 bytes. Its build-only version is
+`84362942f823afc56c25111bedffa4b506fea806`, SHA256
+`da5e15b00349291eba0219d7ea93bb52ab3b6941772a2f7c639ef8e69b9ed9fe`.
+It was not flashed or published. Release CI must substitute the finalized main
+commit version; this compile proof is not an on-device production rollout.
+
+## All four V18 bench gates complete — December 22
+
+Node 4's [four-cycle post-OTA suite](acceptance/node4-proxy-v18-2026-12-22/portal-evidence.json)
+passed with three clients completing 3/3/2 valid responses, zero transport
+retries/errors, a clean 256-record journal and zero observed allocation failures.
+Its [before](acceptance/node4-proxy-v18-2026-12-22/portal-before-stress.ndjson)
+and [after](acceptance/node4-proxy-v18-2026-12-22/portal-after-stress.ndjson)
+exports retained all thirty original protected records byte-for-byte. Other
+common records numbered 163 then 156 during normal acknowledged-record rotation.
+The original laptop Wi-Fi was restored and the temporary profile removed.
+
+[Node 4 final export proof](acceptance/node4-proxy-v18-2026-12-22/export-protected-after.json)
+read all 634 node/day snapshot records without duplicate IDs. Its thirty
+protected records each appeared once and matched the original local sensor,
+settings/version/calibration/boot/capture fields. The
+[comparison](acceptance/node4-proxy-v18-2026-12-22/export-comparison.json) verified
+all twenty exported fields unchanged between the complete 531- and 634-record
+snapshots. This is an Atlas-backed application export proof, not an independent
+connector query. [Final recovery](acceptance/node4-proxy-v18-2026-12-22/final-drain.json)
+passed a zero-queue checkpoint followed by sixty seconds of fresh cloud reporting
+with at most two pending records. The test AP was closed.
+
+| Node | Saved calibration | Actual OTA / health rollback | Post-OTA clients / journal | Original protected local records | Database proof / final recovery |
+| --- | --- | --- | --- | --- | --- |
+| 1 `esp32-d01de2f4e9d4` | `n1-20261125-v1` retained | PASS / PASS | PASS, 3 clients, 256 valid/0 invalid | 30/30 byte-identical | Independent Atlas 30 once / PASS |
+| 2 `esp32-7839a3f4e9d4` | `n2-20261126-v2` retained | PASS / PASS | PASS, 3 clients, 256 valid/0 invalid | 30/30 byte-identical | Independent Atlas 30 once / PASS |
+| 3 `esp32-986aa3f4e9d4` | `n3-20261126-v1` retained | PASS / PASS | PASS, 3 clients, 256 valid/0 invalid; 1 reset recovered | 30/30 byte-identical | Complete Atlas-backed export, 30 once / PASS |
+| 4 `esp32-3013a5f4e9d4` | `n4-20261126-v1` retained | PASS / PASS | PASS, 3 clients, 256 valid/0 invalid | 30/30 byte-identical | Complete Atlas-backed export, 30 once / PASS |
+
+All use confirmed healthy bench version `2273e52bb225dc6144d1ab79c047f550a78f05c7`.
+The [12:08 IST dashboard checkpoint](acceptance/node4-proxy-v18-2026-12-22/fleet-complete-checkpoint.json)
+shows all four online, sensors/storage ready and their saved calibration revisions.
+Current USB observations: Node 1 COM9, Node 2 COM5, Node 4 COM8; Node 3 is powered
+separately. Always reverify identity after a cable change. Across all four current
+runs, observed upload-task stack margin stayed above 2 KiB with zero observed
+allocation failures/TLS record misses. The common negative target/length/hash/
+interrupted-transfer gates were exercised on Node 4 V16; V18 did not repeat all
+four negative cases on each board. The production source change since V16 is
+the upload-task stack budget; negative validation logic is unchanged.
+
+The saved Sensor Testing laptop profile could not connect during a publishing
+retry and that SSID was absent from the Windows scan. The attempt restored the
+original Wi-Fi/IPv4 and did not alter node settings or saved Wi-Fi profiles.
+A subsequent Git push succeeded on the original network, publishing `8436294`.
+Test-channel deactivation/redeployment and the finalized production release still
+remain to be completed. `main` and the shared fleet manifest have not changed.
+No physical brownout, precisely timed flash-write interruption or endurance
+certification is claimed. These bench checks support a monitored pilot, with
+the remaining equipment-dependent checks documented separately.

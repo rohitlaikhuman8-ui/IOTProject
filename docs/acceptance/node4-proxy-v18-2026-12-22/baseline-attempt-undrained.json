@@ -1,0 +1,131 @@
+{
+  "nodeId": "esp32-3013a5f4e9d4",
+  "captureStartedEpoch": 1797919905.5626893,
+  "originalIpv4Prefix": "192.168.29.0/24",
+  "originalWifiSSID": "Airtel_2G",
+  "serialBefore": {
+    "nodeId": "esp32-3013a5f4e9d4",
+    "version": "c4e91948d86c3025731e07f77914d0b57771898f",
+    "portalCacheHits": 0,
+    "portalCacheBuilds": 0,
+    "calibration": {
+      "enabled": true,
+      "nodeId": "esp32-3013a5f4e9d4",
+      "revision": "n4-20261126-v1",
+      "bias": [
+        0.251419,
+        0.376085,
+        -0.468513
+      ],
+      "scale": [
+        0.977386,
+        0.963646,
+        0.997382
+      ]
+    },
+    "storageReady": true,
+    "sensorAddress": 83,
+    "wifiConnected": true,
+    "wifiAssociated": true,
+    "wifiMode": 1,
+    "apClients": 0,
+    "portalStationPaused": false,
+    "portalStationProbe": false,
+    "ssid": "Sensor Testing",
+    "rssi": -48,
+    "ip": "10.101.116.153",
+    "portalActive": false,
+    "portalAutomatic": false,
+    "touchRaw": 112,
+    "logRecords": 256,
+    "stackFreeBytes": 5148,
+    "uploadStackFreeBytes": 3336,
+    "heartbeatStackFreeBytes": 4424,
+    "freeHeap": 119820,
+    "freeInternal8bit": 80656,
+    "largestInternal8bit": 69620,
+    "allocationFailures": 0,
+    "lastAllocationBytes": 0,
+    "lastAllocationCaps": 0,
+    "lastAllocationTrace": [],
+    "lastCloudEspError": 0,
+    "lastCloudSocketError": 0,
+    "tlsRecordUses": 8,
+    "tlsRecordMisses": 0,
+    "tlsRecordsInUse": 2,
+    "pendingVerification": false,
+    "ledOn": true,
+    "timeIst": "2026-12-22 11:41:49 IST",
+    "pendingRecords": 0,
+    "lastCloudAgeMs": 1468
+  },
+  "apConnectionAttempts": [
+    {
+      "returncode": 1,
+      "message": "The network specified by profile \"CodexLocalLogCapture-2de11e10\" is not available to connect."
+    },
+    {
+      "returncode": 0,
+      "message": "Connection request was completed successfully."
+    }
+  ],
+  "apIpv4Readiness": [
+    {
+      "operation": "address",
+      "details": "\nConfiguration for interface \"Wi-Fi\"\n    DHCP enabled:                         Yes\n    InterfaceMetric:                      50\n\n"
+    },
+    {
+      "operation": "/release",
+      "returncode": 0,
+      "details": "\nWindows IP Configuration\n\nAn error occurred while releasing interface Wi-Fi : An address has not yet been associated with the network endpoint.\n\n"
+    },
+    {
+      "operation": "/renew",
+      "returncode": 0,
+      "details": "\nWindows IP Configuration\n\n\nWireless LAN adapter Local Area Connection* 3:\n\n   Media State . . . . . . . . . . . : Media disconnected\n   Connection-specific DNS Suffix  . : \n\nWireless LAN adapter Local Area Connection* 4:\n\n   Media State . . . . . . . . . . . : Media disconnected\n   Connection-specific DNS Suffix  . : \n\nWireless LAN adapter Wi-Fi:\n\n   Connection-specific DNS Suffix  . : \n   IPv4 Address. . . . . . . . . . . : 192.168.4.2\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 192.168.4.1\n\nEthernet adapter Bluetooth Network Connection:\n\n   Media State . . . . . . . . . . . : Media disconnected\n   Connection-specific DNS Suffix  . : \n\nEthernet adapter Ethernet:\n\n   Media State . . . . . . . . . . . : Media disconnected\n   Connection-specific DNS Suffix  . : \n"
+    },
+    {
+      "operation": "address",
+      "details": "\nConfiguration for interface \"Wi-Fi\"\n    DHCP enabled:                         Yes\n    IP Address:                           192.168.4.2\n    Subnet Prefix:                        192.168.4.0/24 (mask 255.255.255.0)\n    Default Gateway:                      192.168.4.1\n    Gateway Metric:                       0\n    InterfaceMetric:                      50\n\n"
+    }
+  ],
+  "httpRetries": [
+    {
+      "path": "/status",
+      "error": "[WinError 10054] An existing connection was forcibly closed by the remote host",
+      "wifi": {
+        "ssid": "ESP32-Setup-3013a5f4e9d4",
+        "profile": "CodexLocalLogCapture-2de11e10",
+        "state": "connected",
+        "interface": "Wi-Fi"
+      }
+    }
+  ],
+  "retryIpv4Readiness": [
+    [
+      {
+        "operation": "address",
+        "details": "\nConfiguration for interface \"Wi-Fi\"\n    DHCP enabled:                         Yes\n    IP Address:                           192.168.4.2\n    Subnet Prefix:                        192.168.4.0/24 (mask 255.255.255.0)\n    Default Gateway:                      192.168.4.1\n    Gateway Metric:                       0\n    InterfaceMetric:                      55\n\n"
+      }
+    ]
+  ],
+  "result": "INCOMPLETE: Queue not drained; preserve partial evidence and retry later",
+  "portalLeftOpenForFollowup": false,
+  "originalNetworkRestored": true,
+  "restoreAttempts": [
+    {
+      "returncode": 0,
+      "message": "Connection request was completed successfully.",
+      "networkListRefreshReturncode": 0,
+      "scanSettleSeconds": 3
+    }
+  ],
+  "originalIpv4Readiness": [
+    {
+      "operation": "address",
+      "details": "\nConfiguration for interface \"Wi-Fi\"\n    DHCP enabled:                         Yes\n    IP Address:                           192.168.29.220\n    Subnet Prefix:                        192.168.29.0/24 (mask 255.255.255.0)\n    Default Gateway:                      192.168.29.1\n    Gateway Metric:                       0\n    InterfaceMetric:                      50\n\n"
+    }
+  ],
+  "temporaryProfileRemoved": true,
+  "captureCompletedEpoch": 1797919968.5812206
+}

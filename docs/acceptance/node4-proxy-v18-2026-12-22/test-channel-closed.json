@@ -1,0 +1,26 @@
+{
+  "productionDeployment": "dpl_EJy73ZbeX8PepDdgKWt7nf2JBmEg",
+  "flags": "OTA_ACCEPTANCE_REF blank in production and preview project configuration",
+  "checks": [
+    {
+      "label": "fixture",
+      "status": 404,
+      "attempts": 1
+    },
+    {
+      "label": "normal",
+      "status": 200,
+      "attempts": 1,
+      "manifest": {
+        "version": "1b42219bcad75930aef5550f9c83df82add388cf",
+        "sha256": "5b4bef9684908a5085a9e23f904b2fc8207ea36a3c9031b215822f7c15cf6647",
+        "size": 1236144,
+        "board": "esp32dev",
+        "storageSchema": 2,
+        "url": "https://esp32-fleet-iot-project3.vercel.app/v1/firmware?version=1b42219bcad75930aef5550f9c83df82add388cf&sha256=5b4bef9684908a5085a9e23f904b2fc8207ea36a3c9031b215822f7c15cf6647&size=1236144"
+      }
+    }
+  ],
+  "result": "PASS: canonical production test fixture returns 404; normal stable manifest remains unchanged and available",
+  "completedEpoch": 1797921808.213832
+}

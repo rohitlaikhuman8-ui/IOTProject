@@ -782,3 +782,23 @@ remain to be completed. `main` and the shared fleet manifest have not changed.
 No physical brownout, precisely timed flash-write interruption or endurance
 certification is claimed. These bench checks support a monitored pilot, with
 the remaining equipment-dependent checks documented separately.
+
+## Test channel closed before production publication
+
+Both production and preview `OTA_ACCEPTANCE_REF` settings were blanked after all
+four bench gates passed. A new production deployment,
+`dpl_EJy73ZbeX8PepDdgKWt7nf2JBmEg`, applies the disabled setting. The
+[live canonical-route check](acceptance/node4-proxy-v18-2026-12-22/test-channel-closed.json)
+passed: test fixture HTTP 404; normal firmware manifest HTTP 200 with unchanged
+stable version `1b42219bcad75930aef5550f9c83df82add388cf`. The production app
+source matches the reviewed working-branch source; no database credentials or
+node configuration were changed. Existing immutable test deployments remain
+historical evidence, not the canonical node fixture source.
+
+Remote main was independently read as
+`3588ac0985f81cc9c2f0a03faea35c9cf5f532a2` before publication. The current
+working branch is its descendant; all four hardware gates, the clean production
+compile and backend cleanup are complete. The finalized source can now be
+published by a normal fast-forward main push, followed by release Actions and
+actual production rollout verification. [Concise release/operator record](FLEET-RELEASE-2026-12-22.md)
+separates bench qualification from that next production rollout.

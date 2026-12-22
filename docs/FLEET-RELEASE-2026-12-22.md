@@ -1,9 +1,11 @@
 # Four-node firmware qualification and release
 
 All four commissioned nodes passed the sequential V18 bench campaign on December
-22. The production source also compiled without generated test hooks. Release
-publication and verification of the clean production image are the next steps;
-the completed bench results do not mean that production rollout has occurred.
+22. Finalized production release `cd5f751a54bdde909f4856eef75fed8d35e8c76b`
+was published by [successful Actions run 50993640006](https://github.com/rohitlaikhuman8-ui/IOTProject/actions/runs/50993640006).
+The production manifest and complete binary were read back and verified. All four
+nodes now run that production release, are online, and are sending fresh
+production-version measurements with synchronized clocks and zero final queues.
 
 | Board | Permanent Node ID | Saved calibration | Current bench results |
 | --- | --- | --- | --- |
@@ -34,6 +36,47 @@ it is a test identifier, not the finalized production release commit.
 The production source has a 12 KiB upload-task stack, bounded ten-record portal
 cache, transport admission control and journal diagnostics. The production
 build excludes the RAM-only fixture selector and forced-health-failure hooks.
+
+The [production manifest](acceptance/production-rollout-2026-12-22/manifest.json)
+points to a 1,244,608-byte image with SHA256
+`6f9fd34cb00e8922a738ae717f98ffefbd12a580238e76154f66ac92b41a6c87`.
+[Artifact verification](acceptance/production-rollout-2026-12-22/artifact-verification.json)
+checked exact length/hash, embedded release version and absence of generated
+bench/canary command strings. [Actions evidence](acceptance/production-rollout-2026-12-22/actions.json)
+records successful build, binary publication and shared-manifest switch.
+The main update used GitHub's normal fast-forward API with an exact expected-head
+check after CLI network timeouts; no force update was used.
+
+## Production rollout verification
+
+The [final dashboard receipt checkpoint](acceptance/production-rollout-2026-12-22/fleet-final.json)
+shows all four on `cd5f751`, with storage/sensors/time ready, 256 local records,
+zero pending records and fresh measurements tagged with the production version.
+[Receipt history](acceptance/production-rollout-2026-12-22/fleet-history.ndjson)
+preserves the transition from the bench version. Node 1 received a normal serial
+`ota-check` request and completed automatic retries; Nodes 2–4 updated through
+their normal polling. No production USB flashing or settings changes were used.
+
+| Node | Production verification |
+| --- | --- |
+| 1 | [USB confirmed slot, memory gates, exact saved calibration and sixty-second recovery](acceptance/production-rollout-2026-12-22/node1-usb.json) |
+| 2 | [USB confirmed slot, memory gates, exact saved calibration and sixty-second recovery](acceptance/production-rollout-2026-12-22/node2-usb.json) |
+| 3 | [Cloud production-version/measurement proof and stable boot observation](acceptance/production-rollout-2026-12-22/node3-cloud-stability.json) |
+| 4 | [USB confirmed slot, memory gates, exact saved calibration and sixty-second recovery](acceptance/production-rollout-2026-12-22/node4-usb.json) |
+
+Node 3 remained on the same production boot for 265.747 seconds of cloud
+observations, reaching 294.686 seconds uptime with fresh measurements and its
+saved calibration revision. This exceeds the health-timeout observation window;
+it is cloud verification, not a new USB assertion of its slot or memory counters.
+Its full USB/memory/calibration/rollback/retention bench checks passed earlier.
+The protected-thirty exact local retention checks apply to the bench campaign;
+older acknowledged records continued normal bounded rotation during the later
+production rollout. They were not silently substituted as a new retention test.
+
+Startup `setup` mode after OTA is expected: the configured startup portal opens
+for its normal window while saved Wi-Fi and cloud reporting continue. It does
+not mean the node is offline, and settings do not need re-entry. Firmware stays
+at this release across documentation-only main commits.
 
 The temporary pinned acceptance reference has been blanked in production and
 preview settings. Production dashboard deployment

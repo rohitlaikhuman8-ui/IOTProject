@@ -1,0 +1,43 @@
+{
+  "nodeId": "esp32-986aa3f4e9d4",
+  "version": "cd5f751a54bdde909f4856eef75fed8d35e8c76b",
+  "result": "PASS: production-version cloud reports, stable boot beyond health-timeout window, retained calibration revision, sensor/storage/time ready, fresh production measurement and final zero queue",
+  "method": "Cloud observation; no post-production USB memory/confirmed-slot assertion for Node 3",
+  "firstServerTime": 1797922746970,
+  "lastServerTime": 1797923012717,
+  "stableObservedMs": 265747,
+  "first": {
+    "nodeId": "esp32-986aa3f4e9d4",
+    "version": "cd5f751a54bdde909f4856eef75fed8d35e8c76b",
+    "lastSeen": "2026-12-22T06:59:06.050Z",
+    "online": true,
+    "sensorReady": true,
+    "storageReady": true,
+    "timeSynced": true,
+    "logRecords": 256,
+    "pendingRecords": 0,
+    "calibrationRevision": "n3-20261126-v1",
+    "bootId": "3daef961322e02f6c34d9d6c4cea7a5c",
+    "uptimeMs": 25839,
+    "mode": "setup",
+    "lastMeasurementAt": "2026-12-22T06:59:06.050Z"
+  },
+  "last": {
+    "nodeId": "esp32-986aa3f4e9d4",
+    "version": "cd5f751a54bdde909f4856eef75fed8d35e8c76b",
+    "lastSeen": "2026-12-22T07:03:27.852Z",
+    "online": true,
+    "sensorReady": true,
+    "storageReady": true,
+    "timeSynced": true,
+    "logRecords": 256,
+    "pendingRecords": 0,
+    "calibrationRevision": "n3-20261126-v1",
+    "bootId": "3daef961322e02f6c34d9d6c4cea7a5c",
+    "uptimeMs": 294686,
+    "mode": "setup",
+    "lastMeasurementAt": "2026-12-22T07:03:24.278Z",
+    "measurementVersion": "cd5f751a54bdde909f4856eef75fed8d35e8c76b",
+    "measurementEventId": "fe7a991bfc9903e31e0fab26d9cf885a"
+  }
+}

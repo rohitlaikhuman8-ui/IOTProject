@@ -802,3 +802,87 @@ compile and backend cleanup are complete. The finalized source can now be
 published by a normal fast-forward main push, followed by release Actions and
 actual production rollout verification. [Concise release/operator record](FLEET-RELEASE-2026-12-22.md)
 separates bench qualification from that next production rollout.
+
+## Finalized production release published; device rollout in progress
+
+After normal Git CLI main pushes timed out, the connected GitHub fast-forward
+API moved main from verified `3588ac0985f81cc9c2f0a03faea35c9cf5f532a2` to
+`cd5f751a54bdde909f4856eef75fed8d35e8c76b`, with that exact expected old head
+and force disabled. A fresh read verified the new main. Actions
+[run 50993640006](https://github.com/rohitlaikhuman8-ui/IOTProject/actions/runs/50993640006)
+completed successfully and switched the shared stable manifest only after the
+clean production binary was built/published.
+
+[Independent laptop artifact readback](acceptance/production-rollout-2026-12-22/artifact-verification.json)
+verified the production version, 1,244,608 bytes, SHA256
+`6f9fd34cb00e8922a738ae717f98ffefbd12a580238e76154f66ac92b41a6c87`, and absence
+of generated bench/canary command strings. The [manifest](acceptance/production-rollout-2026-12-22/manifest.json)
+and [Actions result](acceptance/production-rollout-2026-12-22/actions.json) are retained.
+All four saved OTA URLs were read from their accepted portal-settings evidence
+and point to the canonical Vercel `/v1/firmware` endpoint; no reconfiguration was
+needed. Publication is complete; actual clean-production node rollout is still
+being observed at this checkpoint.
+
+The USB observer now supports `--target-version`: it allows a version transition,
+checks memory/calibration on every status, and only credits a zero-queue/sixty-
+second recovery window on the confirmed requested target. It cannot pass while
+the preceding bench version is still running. Existing strict `--version` remains
+available for fixed-version checks. Example after exact USB identity validation:
+
+```powershell
+python scripts/observe-fleet-node.py --node esp32-d01de2f4e9d4 --port COM9 --target-version cd5f751a54bdde909f4856eef75fed8d35e8c76b --command ota-check --drain --seconds 900 --output work/NEW_NODE1_PRODUCTION_ROLLOUT
+```
+
+The command uses the saved normal production manifest, never a test fixture,
+and does not reopen the portal, rewrite settings, force a reboot or USB-flash.
+
+## Clean production rollout complete — December 22
+
+All four report production release `cd5f751a54bdde909f4856eef75fed8d35e8c76b`.
+The [final fleet checkpoint](acceptance/production-rollout-2026-12-22/fleet-final.json)
+shows all online, sensors/storage/time ready, 256 local records, zero queues,
+retained calibration revisions and fresh production-version measurements.
+[Receipt history](acceptance/production-rollout-2026-12-22/fleet-history.ndjson)
+preserves the transition. Node 1 was asked for a normal production OTA check;
+its incomplete transfer safely aborted with 310,720 bytes remaining, then
+normal automatic retries completed/confirmed the exact production image.
+Nodes 2-4 adopted the release through their normal polling without a production
+USB flash or settings rewrite.
+
+Production USB [Node 1](acceptance/production-rollout-2026-12-22/node1-usb.json),
+[Node 2](acceptance/production-rollout-2026-12-22/node2-usb.json) and
+[Node 4](acceptance/production-rollout-2026-12-22/node4-usb.json) verified the
+confirmed target, unchanged full calibration versus their saved pre-install
+baselines, zero observed allocation/TLS-record failures and all task margins
+above 2 KiB. Each observed zero queue followed by sixty seconds of fresh cloud
+status with at most two pending records. Observed minimum main/upload/heartbeat
+margins were 3228/5992/4312, 5148/7976/4344 and 5276/7864/4428 bytes respectively.
+Node 1's values span the observed update transition; the others were observed
+on their already-installed production image.
+
+[Node 3 production cloud verification](acceptance/production-rollout-2026-12-22/node3-cloud-stability.json)
+observed the same production boot for 265.747 seconds, reaching 294.686 seconds
+uptime with its calibration revision, sensor/storage/time readiness, fresh
+production measurements and final zero queue. This is not a new direct USB
+slot/memory assertion; its complete USB/memory/calibration/rollback/retention
+bench qualification passed before production publication. No claim is made
+that the earlier thirty acknowledged local records remained indefinitely:
+normal bounded rotation continued while the production rollout completed.
+
+The observer's optional transition mode now also preserves a five-second
+`progress.json`, prints sanitized OTA progress and honors `cancel-test` for a
+normal host-observation stop. It never cancels device verification/rollback or
+cuts power. Fixed-version observations retain their existing behavior. The
+transition/recovery gate was exercised on Node 1; strict production recovery
+was exercised on Nodes 2 and 4. Python compilation passed. These are operating
+helper/documentation changes, not another firmware release; documentation-only
+main updates must not trigger another fleet flash.
+
+The laptop is back on its original Wi-Fi/IPv4, all temporary test profiles were
+removed by their harnesses, and the acceptance pin is disabled in production
+and preview configuration. The canonical test endpoint was verified closed.
+The accepted firmware source remains SHA256
+`a22b8ae7a97539d7e12db35b899716281a13652d1c7c4e34f46fc3c8cfe6e337`.
+All code, procedures and public evidence are ready for the final documentation
+push to main. Precisely timed write-interruption, measured brownout and endurance
+remain separate equipment-dependent work; monitored-pilot limits still apply.

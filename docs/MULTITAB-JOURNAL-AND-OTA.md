@@ -427,3 +427,84 @@ pinned-manifest service on preview and production; then prove success/rollback,
 post-OTA concurrent/cache/journal behavior, exact protected-record retention and
 cloud recovery on Node 1 before updating each remaining node individually.
 No physical brownout or precisely timed flash-write interruption is certified.
+
+### V18 service and Node 1 testing resumed
+
+The cable reconnection restored Node 1 on COM9; this replaces the earlier missing
+USB observation. Node 4 is no longer on that USB port and remains independently
+powered/reporting. Node 2 remains COM5 and Node 3 COM8. The first baseline attempt
+correctly stopped on an existing startup setup session, restored the laptop
+network and made no application writes. After identity verification, only that
+startup AP was closed; the fresh retry captured 256 records/thirty protected IDs
+and restored the original network. It is archived as
+[baseline metadata](acceptance/node1-proxy-v18-2026-12-22/baseline.json) and
+[exact raw export](acceptance/node1-proxy-v18-2026-12-22/baseline.ndjson).
+
+V18 assets were published at immutable commit
+`4cf51a1711875b876856e50324f4be6c830b3156` by
+[successful workflow 50976490945](https://github.com/rohitlaikhuman8-ui/IOTProject/actions/runs/50976490945).
+An initial Git push timed out; retry succeeded. Reviewed app commit `b9a5786`
+was built as preview `dpl_6eTi9VZ4cevnVftrfdBmabRbFdZf`, verified for valid
+node-bound manifests and invalid-case HTTP 400, then rebuilt in the production
+environment as `dpl_4WQSWd6FpmufbJp5MVPRsjoiqLXT`.
+[Service deployment provenance](acceptance/node1-proxy-v18-2026-12-22/service-deployment.json)
+records both deployments. `OTA_ACCEPTANCE_REF` is temporarily enabled for this
+campaign; its removal/redeployment remains required at campaign completion.
+The shared fleet manifest was not updated and `main` was not changed.
+
+Node 1's [USB staging proof](acceptance/node1-proxy-v18-2026-12-22/usb-stage.json)
+verified its existing confirmed image, the entire inactive candidate and unchanged
+boot/NVS/partition metadata before selecting NEW. [Seed boot](acceptance/node1-proxy-v18-2026-12-22/seed-boot.json)
+subsequently confirmed healthy. Seed bytes/hash: 1,246,608 /
+`374489f3e31e4bbcf376f5dad0b384abcca5c945c3b2cac14abec36e66419c26`.
+Healthy V18: `2273e52bb225dc6144d1ab79c047f550a78f05c7`, 1,246,624 bytes,
+SHA256 `7aa752de4f7b3f7045b7ef59bbe422c0ed9fef32a2ed5f6af498a92ec9af7f30`.
+Rollback V18: `f37afce1460b578fd2c9c058d10df6f9b3a18cee`, 1,246,432 bytes,
+SHA256 `84171d58cf797550a2415f2923169c3df1ff510918d5937a49b3639871e5a7a8`.
+
+[Actual V18 OTA success](acceptance/node1-proxy-v18-2026-12-22/success.json) passed
+with Vercel for both manifest and binary. The first manifest connection timed out;
+the bounded retry completed after verified current firmware/cloud recovery. The
+new image confirmed, backlog cleared and journal scan returned 256 valid/zero
+invalid. Minimum main/upload/heartbeat stack margins were 4092/6040/4312 bytes;
+zero allocation failures or TLS record misses were observed. A separate laptop
+readback verified both binary hashes/lengths, but its first rollback readback
+connection timed out. The [separate rollback retry](acceptance/node1-proxy-v18-2026-12-22/rollback-service-readback.json)
+passed; the [original incomplete service check](acceptance/node1-proxy-v18-2026-12-22/service-readback-incomplete.json)
+is retained. The on-device health-timeout rollback and post-OTA stress/retention
+checks are still in progress at this checkpoint.
+
+### Node 1 V18 rollback and post-OTA stress passed
+
+[Health-timeout rollback](acceptance/node1-proxy-v18-2026-12-22/rollback.json)
+passed: actual verified Vercel download, test target pending verification,
+automatic return to confirmed healthy V18, saved calibration, fresh cloud and
+256-valid/zero-invalid journal. Minimum main/upload/heartbeat margins were
+4092/6008/4312 bytes. This is deliberate application health-timeout rollback,
+not a physical power-cut-during-update or brownout test.
+
+The operator acknowledged the local tab-isolation prompt. The subsequent
+[four-cycle post-OTA stress suite](acceptance/node1-proxy-v18-2026-12-22/portal-evidence.json)
+passed cache invalidation, limits, partial HTTP abort, TLS manifest probes and
+three independent visible-page clients. They completed 4/3/2 valid responses
+with zero transport retries or errors; expected busy replies used backoff.
+The journal returned 256 valid/zero invalid and no observed allocation failures.
+All thirty original pre-install tracked records remained byte-identical in both
+[before-stress](acceptance/node1-proxy-v18-2026-12-22/portal-before-stress.ndjson) and
+[after-stress](acceptance/node1-proxy-v18-2026-12-22/portal-after-stress.ndjson) exports.
+Normal acknowledged-record rotation reduced the other common records from 197
+to 187; the protected set was unchanged and was not replaced mid-test.
+The original laptop network was restored and temporary profile removed.
+
+The protected Atlas queries [before](acceptance/node1-proxy-v18-2026-12-22/atlas-protected-before.json)
+and [after](acceptance/node1-proxy-v18-2026-12-22/atlas-protected-after.json)
+each returned thirty distinct IDs once, with projected stored fields unchanged
+and no query limits applied. Final sustained queue recovery is in progress;
+Nodes 2-4 have not yet received V18.
+
+[Node 1 final recovery](acceptance/node1-proxy-v18-2026-12-22/final-drain.json)
+passed a zero-queue checkpoint followed by sixty seconds of fresh cloud status
+with at most two pending records. The test AP was closed. Node 1 is running
+confirmed healthy V18, with all current scoped bench gates passed; Nodes 2-4
+remain sequential work. Physical brownout/write-interruption/endurance limits
+still apply. No fleet production release has been published.

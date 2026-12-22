@@ -1,0 +1,25 @@
+{
+  "fixtureRevision": "4cf51a1711875b876856e50324f4be6c830b3156",
+  "sourceCommit": "b9a5786494520992ee175b59746c39bd64d4c125",
+  "previewDeployment": "dpl_6eTi9VZ4cevnVftrfdBmabRbFdZf",
+  "productionDeployment": "dpl_4WQSWd6FpmufbJp5MVPRsjoiqLXT",
+  "fixtureWorkflowRun": 50976490945,
+  "fixtureWorkflowConclusion": "success",
+  "preview": {
+    "status": 200,
+    "pinnedRef": "4cf51a1711875b876856e50324f4be6c830b3156",
+    "manifest": {
+      "version": "2273e52bb225dc6144d1ab79c047f550a78f05c7",
+      "sha256": "7aa752de4f7b3f7045b7ef59bbe422c0ed9fef32a2ed5f6af498a92ec9af7f30",
+      "size": 1246624,
+      "board": "esp32dev",
+      "storageSchema": 2,
+      "url": "https://esp32-fleet-iot-project3.vercel.app/v1/firmware?version=2273e52bb225dc6144d1ab79c047f550a78f05c7&sha256=7aa752de4f7b3f7045b7ef59bbe422c0ed9fef32a2ed5f6af498a92ec9af7f30&size=1246624",
+      "benchFixture": true,
+      "targetNodeId": "esp32-d01de2f4e9d4"
+    },
+    "invalidCaseStatus": 400
+  },
+  "normalFleetManifestChanged": false,
+  "note": "Temporary acceptance flag remains enabled for the sequential campaign; remove and redeploy when finished. Preview tested before production; production is a distinct production-environment build."
+}

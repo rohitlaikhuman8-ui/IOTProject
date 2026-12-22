@@ -383,3 +383,47 @@ Rollback test version: `c3c87cb85d236621f21d3ad82715fe9cd6d48712`,
 `6bba85f031ddd5d63b57a06b32ddfa8fbfc05d5179ea73bd77b8745e83256365`.
 These remain source-derived test identifiers, not Git commit IDs. Use
 `--fixture-set v17` for these manifests; the old V16 artifacts/evidence are retained.
+
+## December 22 checkpoint: manifest transport and USB identity
+
+The [V17 positive OTA evidence](acceptance/node1-proxy-v17-2026-12-21/success.json)
+passes actual Vercel binary delivery, exact length/hash verification, confirmed
+boot, retained calibration, fresh cloud reporting and a 256-valid/zero-invalid
+journal. One stalled download aborted safely; the bounded retry completed.
+The observed minimum upload-task stack margin was 6,040 bytes with zero observed
+allocation failures. The [rollback attempt](acceptance/node1-proxy-v17-2026-12-21/rollback.json)
+never installed its target: all three GitHub manifest transport attempts failed.
+This remains an incomplete rollback check, not a rollback failure or pass.
+
+The prepared V18 bench plumbing accepts a one-shot Vercel manifest URL in RAM.
+Production firmware source remains SHA256
+`a22b8ae7a97539d7e12db35b899716281a13652d1c7c4e34f46fc3c8cfe6e337`.
+The server route is off unless `OTA_ACCEPTANCE_REF` is a full lowercase Git SHA.
+It fetches only the pinned repository commit's `docs/ota/v18/<registered-node>/`
+success/rollback fixture, checks node binding, manifest size/schema and the exact
+production binary URL, and returns the pinned revision in a response header.
+It cannot select an arbitrary upstream URL. Normal fleet manifests and saved
+node settings are unchanged. Enabling the flag requires a new deployment;
+remove the flag and redeploy after the individual acceptance campaign.
+
+Local firmware-origin tests and the Next.js production build passed, alongside
+three OTA helper tests, sixteen harness helper tests and the embedded portal
+poller tests. Both V18 test roles compiled using the existing ArduinoJson 7.3.1
+cache after the remote package download timed out. To reuse a local cache, pass
+`--reuse-libraries-from .build/fleet-portal-cache-v18` to
+`scripts/build-node1-tls-canary.py`; its platformio.ini must match exactly.
+The failed initial build directory is retained under `.build/`.
+
+Fresh USB identity on December 22: COM5=Node 2, COM8=Node 3, COM9=Node 4.
+All three report the sensor at 0x53, ready storage, confirmed firmware and Wi-Fi.
+Node 1 does not enumerate, including after the requested cable reseat. No reset,
+flash, configuration change or maintenance command was issued to these nodes.
+Port names are observations, never permanent assignments. Verify identity again
+before any later installation. Node 1's previous day's export has expired as a
+retention baseline; capture a fresh protected set before resuming its tests.
+
+Next: restore Node 1 USB detection; publish immutable V18 fixtures; verify the
+pinned-manifest service on preview and production; then prove success/rollback,
+post-OTA concurrent/cache/journal behavior, exact protected-record retention and
+cloud recovery on Node 1 before updating each remaining node individually.
+No physical brownout or precisely timed flash-write interruption is certified.

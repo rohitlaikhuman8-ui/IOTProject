@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -21,6 +22,7 @@ p.add_argument('--storage-diagnostics', action='store_true', help='Require detai
 p.add_argument('--ota-bench', action='store_true', help='Add a RAM-only, node-scoped serial fixture selector; never changes saved OTA settings')
 p.add_argument('--reject-boot-health', action='store_true', help='Isolated OTA-bench image only: refuse confirmation to test the normal timeout rollback')
 p.add_argument('--output', required=True, help='NEW generated project under .build/')
+p.add_argument('--reuse-libraries-from', help='Existing local build with identical platformio.ini; copy its library cache before building')
 a = p.parse_args()
 if a.reject_boot_health and not a.ota_bench:
     p.error('--reject-boot-health requires --ota-bench')
@@ -49,7 +51,7 @@ char benchManifest[384] = {};
     command = '''    } else if (serialCommand.startsWith("ota-bench ")) {
       String url = serialCommand.substring(10);
       if (pendingVerification.load() || otaActive.load() || url.length() >= sizeof(benchManifest) ||
-          !url.startsWith("PREFIX")) {
+          !(url.startsWith("PREFIX") || url.startsWith("https://esp32-fleet-iot-project3.vercel.app/v1/firmware?fixtureNode="))) {
         Serial.println("OTA bench fixture refused: busy or invalid fixture URL");
       } else {
         portENTER_CRITICAL(&benchManifestMux);
@@ -104,6 +106,11 @@ out.mkdir(parents=True, exist_ok=False)
 (out / 'src/main.cpp').write_text(generated, encoding='utf-8', newline='\n')
 (out / 'src/release-version.h').write_text('#define FLEET_VERSION ' + json.dumps(a.version) + '\n', encoding='utf-8', newline='\n')
 (out / 'platformio.ini').write_text((workspace / 'firmware/platformio.ini').read_text(encoding='utf-8'), encoding='utf-8', newline='\n')
+if a.reuse_libraries_from:
+    cached = Path(a.reuse_libraries_from).resolve()
+    assert cached.is_relative_to(workspace / '.build') and cached != out
+    assert (cached / 'platformio.ini').read_text() == (out / 'platformio.ini').read_text()
+    shutil.copytree(cached / '.pio/libdeps', out / '.pio/libdeps')
 env = os.environ.copy()
 env['PLATFORMIO_CORE_DIR'] = str(workspace / '.build/pio')
 subprocess.run([sys.executable, '-m', 'platformio', 'run', '-d', str(out)], cwd=workspace, env=env, check=True)

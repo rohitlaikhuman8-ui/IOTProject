@@ -508,3 +508,82 @@ with at most two pending records. The test AP was closed. Node 1 is running
 confirmed healthy V18, with all current scoped bench gates passed; Nodes 2-4
 remain sequential work. Physical brownout/write-interruption/endurance limits
 still apply. No fleet production release has been published.
+
+## Node 2 V18 update in progress
+
+Node 1's current bench gates passed before Node 2 was modified. Node 2 was
+freshly verified as `esp32-7839a3f4e9d4` on COM5 with calibration
+`n2-20261126-v2` and sensor 0x53. Its [baseline](acceptance/node2-proxy-v18-2026-12-22/baseline.json)
+and [raw export](acceptance/node2-proxy-v18-2026-12-22/baseline.ndjson) establish
+256 saved records and thirty original protected IDs. A pre-OTA Atlas query
+returned all thirty once. [USB staging](acceptance/node2-proxy-v18-2026-12-22/usb-stage.json)
+preserved its confirmed V13 image and boot/NVS/partition metadata, then
+[healthy seed boot](acceptance/node2-proxy-v18-2026-12-22/seed-boot.json) was verified.
+
+[Actual V18 OTA success](acceptance/node2-proxy-v18-2026-12-22/success.json) passed
+with manifest and binary through Vercel, confirmed new image, retained calibration,
+fresh cloud recovery and 256-valid/zero-invalid journal. Two initial scheduling
+requests were refused while the normal manifest check was busy; the third
+one-shot request was accepted. No application was activated by the refused
+requests. Intermittent cloud connection failures recovered within the test.
+Minimum main/upload/heartbeat stack margins were 4092/6248/4344 bytes, with zero
+observed allocation failures/TLS record misses. Rollback and post-OTA
+concurrent/cache/retention/final recovery remain pending for this node.
+
+### V18 scoped OTA commands
+
+Use these only after a selected node is staged/confirmed on the V18 bench seed,
+with fresh saved calibration and the protected baseline captured. Replace the
+Node ID/COM port from a fresh USB identity check; each output directory must be
+new. Do not repoint saved OTA settings or the shared fleet manifest at fixtures.
+Keep power connected through installation, the three-minute rollback wait and
+recovery. Vercel must be deployed with the pinned acceptance flag above.
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path .build/py).Path
+python scripts/test-scoped-https-ota.py --node esp32-7839a3f4e9d4 --port COM5 --version fleet-portal-cache-v18 --case success --target-version 2273e52bb225dc6144d1ab79c047f550a78f05c7 --fixture-set v18 --manifest-transport vercel --fixture-revision 4cf51a1711875b876856e50324f4be6c830b3156 --require-production-proxy --output work/NEW_NODE2_V18_SUCCESS --seconds 900
+python scripts/test-scoped-https-ota.py --node esp32-7839a3f4e9d4 --port COM5 --version 2273e52bb225dc6144d1ab79c047f550a78f05c7 --case rollback --target-version f37afce1460b578fd2c9c058d10df6f9b3a18cee --fixture-set v18 --manifest-transport vercel --fixture-revision 4cf51a1711875b876856e50324f4be6c830b3156 --require-production-proxy --output work/NEW_NODE2_V18_ROLLBACK --seconds 900
+```
+
+Run the second command only after the first has independently passed. A timeout,
+missing proof, failed journal or failed cleanup remains incomplete; preserve its
+evidence and verify current device health before deciding on another attempt.
+`cancel-test` in the active OTA output directory stops host observation normally;
+it does not cancel an already activated device update or its rollback logic.
+Use the existing portal harness with four cycles, three concurrent clients,
+`--require-log-cache --renew-portal-window --manual-isolation` afterward; close
+setup tabs and click the local Continue prompt. Finish by comparing the original
+thirty IDs/hashes, querying Atlas for exactly one copy each and requiring sixty
+seconds of fresh cloud reporting after a zero-queue checkpoint.
+
+Node 2's [health-timeout rollback](acceptance/node2-proxy-v18-2026-12-22/rollback.json)
+passed. The first transfer stalled with 230,624 bytes remaining and was safely
+aborted without activation. The next manifest connection timed out; the third
+bounded attempt downloaded and verified the complete target. The unconfirmed
+image then returned automatically to the previous confirmed healthy image,
+which resumed cloud reporting and cleared its queue. The journal had 256 valid,
+zero invalid records. Minimum main/upload/heartbeat stack margins were
+4076/5992/4312 bytes, with zero observed allocation failures/TLS record misses.
+Post-OTA portal/concurrent-client checks are now running.
+
+Node 2's [post-OTA four-cycle suite](acceptance/node2-proxy-v18-2026-12-22/portal-evidence.json)
+passed after the operator's local tab-isolation acknowledgment. All three
+clients obtained two valid responses, with expected busy/backoff replies and no
+transport retries/errors. Cache invalidation, bounded limits, client abort and
+TLS probes passed. The journal returned 256 valid/zero invalid records.
+The [before](acceptance/node2-proxy-v18-2026-12-22/portal-before-stress.ndjson)
+and [after](acceptance/node2-proxy-v18-2026-12-22/portal-after-stress.ndjson)
+exports retained all thirty original protected records byte-for-byte. Other
+common records numbered 171 then 165 as normal acknowledged-record rotation
+continued. [Atlas before](acceptance/node2-proxy-v18-2026-12-22/atlas-protected-before.json)
+and [after](acceptance/node2-proxy-v18-2026-12-22/atlas-protected-after.json)
+returned every protected ID exactly once, projected stored fields unchanged,
+with no query limits applied. Original laptop Wi-Fi was restored and temporary
+profile removed. Sustained final cloud/queue recovery is the remaining Node 2
+gate at this checkpoint.
+
+[Node 2 final recovery](acceptance/node2-proxy-v18-2026-12-22/final-drain.json)
+passed: zero queue observed, then sixty seconds of fresh cloud reporting with
+at most two pending records. Its test AP was closed. Node 2's current scoped
+bench gates are complete and it remains on confirmed healthy V18. Node 3 is
+next; Node 4 has not received the 12 KiB stack update yet.

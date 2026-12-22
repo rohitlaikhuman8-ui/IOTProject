@@ -587,3 +587,86 @@ passed: zero queue observed, then sixty seconds of fresh cloud reporting with
 at most two pending records. Its test AP was closed. Node 2's current scoped
 bench gates are complete and it remains on confirmed healthy V18. Node 3 is
 next; Node 4 has not received the 12 KiB stack update yet.
+
+## Node 3 V18 update and database-proof fallback
+
+Node 3 was verified on COM8 as `esp32-986aa3f4e9d4`, sensor 0x53,
+calibration `n3-20261126-v1`. Its [baseline](acceptance/node3-proxy-v18-2026-12-22/baseline.json),
+[raw export](acceptance/node3-proxy-v18-2026-12-22/baseline.ndjson),
+[USB staging](acceptance/node3-proxy-v18-2026-12-22/usb-stage.json) and
+[confirmed seed boot](acceptance/node3-proxy-v18-2026-12-22/seed-boot.json)
+are retained. [Actual positive OTA](acceptance/node3-proxy-v18-2026-12-22/success.json)
+passed through Vercel, preserving calibration and confirming the new image.
+The first transfer stalled with 951,712 bytes remaining and safely aborted;
+normal uploads cleared the backlog before the second attempt completed.
+The journal returned 256 valid/zero invalid records; minimum main/upload/heartbeat
+stack margins were 4092/5992/4312 bytes, with zero observed allocation failures
+or TLS record misses. Rollback and post-OTA checks are still in progress.
+
+The Atlas connector did not return a usable query result, and reconnecting it
+failed with a transport error sending to the connector service endpoint. This
+is not evidence of a device/database outage: fresh USB cloud requests succeeded.
+A read-only local MongoDB-driver fallback could not run because no local database
+URI is configured; its [incomplete result](acceptance/node3-proxy-v18-2026-12-22/local-atlas-client-unavailable.json)
+is retained. No production database credentials were downloaded or disclosed.
+
+The existing authenticated `/api/exports/day` API provides an alternative
+Atlas-backed check without changing server code. A complete node/day snapshot
+was read, all pages counted against the declared total, every event ID checked
+for duplicates, and all thirty original protected IDs found exactly once among
+403 records. [Initial export proof](acceptance/node3-proxy-v18-2026-12-22/export-protected-before.json)
+records the selected rows and stable snapshot. This is an Atlas-backed application
+export proof, not an independent connector query. The post-test proof must use
+the same original thirty IDs and compare their twenty exported fields unchanged.
+
+Repeat this read-only check, using the existing private export-job credential or
+dashboard credential from `dashboard/.env.local` (never commit that file):
+
+```powershell
+node scripts/check-protected-export.cjs esp32-986aa3f4e9d4 work/node3-v18-preinstall-20261222 work/NEW_NODE3_EXPORT_PROOF.json
+```
+
+The helper uses the existing application authentication contract, bounded request
+retries/timeouts, a frozen snapshot and scoped node filter. It performs no writes,
+preserves prior evidence, and never prints or stores the authentication headers.
+
+[Node 3 health-timeout rollback](acceptance/node3-proxy-v18-2026-12-22/rollback.json)
+passed. The first manifest connection timed out; the second bounded attempt
+verified/booted the complete target. It returned automatically to the previous
+confirmed healthy image, resumed cloud reporting and passed the journal scan
+with 256 valid/zero invalid records. Minimum main/upload/heartbeat margins were
+4092/5992/4312 bytes, with zero observed allocation failures/TLS record misses.
+The post-OTA portal test is now running. The export helper also validates the
+protected rows' sensor values, motion flag, sensitivity, firmware/calibration,
+boot ID, uptime, reset reason and capture timestamp against the original local
+export; these checks supplement the before/after exported-field comparison.
+
+Node 3's [four-cycle portal suite](acceptance/node3-proxy-v18-2026-12-22/portal-evidence.json)
+passed cache/limits/abort/TLS checks and a 256-valid/zero-invalid journal.
+The three clients completed 3/2/2 valid responses. Client 0 had one connection
+reset and recovered within the existing bounded retry policy; no client exhausted
+recovery. Both [before](acceptance/node3-proxy-v18-2026-12-22/portal-before-stress.ndjson)
+and [after](acceptance/node3-proxy-v18-2026-12-22/portal-after-stress.ndjson)
+exports retain all thirty original records byte-for-byte. Other common records
+numbered 169 then 163 during normal acknowledged-record rotation. Original
+laptop Wi-Fi was restored and its temporary profile removed.
+
+The [final export-backed check](acceptance/node3-proxy-v18-2026-12-22/export-protected-after.json)
+read all 461 node/day snapshot records without duplicate IDs and matched the
+protected sensor/motion/settings/version/boot/capture fields to the original
+local records. [Before/after comparison](acceptance/node3-proxy-v18-2026-12-22/export-comparison.json)
+confirmed all twenty exported fields unchanged for all thirty protected IDs,
+each appearing once in both complete snapshots. This preserves the distinction
+from an independent Atlas connector query. Final sustained queue recovery is
+in progress; Node 4 remains to be updated/tested on V18.
+
+[Node 3 final recovery](acceptance/node3-proxy-v18-2026-12-22/final-drain.json)
+passed the unchanged threshold: zero queue observed, then sixty seconds of fresh
+cloud reporting with at most two pending records. One earlier 17.354-second
+cloud-age observation restarted that window; no reboot or relaxed acceptance
+gate was used. The test AP was closed. Nodes 1-3 have passed their current scoped
+bench checks; each remains on confirmed healthy V18 with saved calibration.
+Node 4 is not currently detected over USB and requires connection before its
+12 KiB stack update/positive OTA/rollback/post-OTA checks can proceed.
+The temporary acceptance flag still needs removal/redeployment after completion,
+and a finalized fleet release has not been pushed to `main`.

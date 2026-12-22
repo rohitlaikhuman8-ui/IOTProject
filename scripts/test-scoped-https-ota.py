@@ -27,12 +27,15 @@ p.add_argument('--fixture-revision', help='Fixture branch commit for cache-busti
 p.add_argument('--require-production-proxy', action='store_true', help='Require the fixture binary URL to use the existing Vercel OTA route')
 p.add_argument('--manifest-case', help='Explicit diagnostic manifest basename; case proof/gates remain unchanged')
 p.add_argument('--fixture-set', default='v16', help='Isolated fixture directory, e.g. v17')
+p.add_argument('--manifest-transport', choices=['github', 'vercel'], default='github', help='Vercel uses the temporary pinned, read-only acceptance channel')
 a = p.parse_args()
 assert 30 <= a.seconds <= 1200
 assert a.version != a.target_version, 'Use a different scoped target version to exercise the update path'
 assert a.fixture_revision is None or re.fullmatch(r'[0-9a-f]{40}', a.fixture_revision)
 assert a.manifest_case is None or re.fullmatch(r'[a-z0-9-]{1,32}', a.manifest_case)
 assert re.fullmatch(r'v[0-9]+', a.fixture_set)
+if a.manifest_transport == 'vercel' and a.case not in ('success', 'rollback'):
+    p.error('The Vercel acceptance channel permits success/rollback cases only')
 root = Path(__file__).resolve().parent.parent
 out = Path(a.output).resolve()
 assert out.is_relative_to(root / 'work'), 'Private evidence belongs in work/'
@@ -58,10 +61,16 @@ try:
     s.reset_input_buffer()
     fixture = ('https://raw.githubusercontent.com/rohitlaikhuman8-ui/IOTProject/'
                'codex/ota-acceptance-assets/docs/ota/' + a.fixture_set + '/' + a.node + '/' + (a.manifest_case or a.case) + '.json')
-    if a.fixture_revision:
+    if a.manifest_transport == 'vercel':
+        fixture = ('https://esp32-fleet-iot-project3.vercel.app/v1/firmware?' +
+                   'fixtureNode=' + a.node + '&fixtureCase=' + a.case + '&fixtureSet=' + a.fixture_set)
+    elif a.fixture_revision:
         fixture += '?fixture_revision=' + a.fixture_revision
     with urllib.request.urlopen(fixture, timeout=30) as response:
         manifest_body = response.read(2048)
+        served_ref = response.headers.get('X-OTA-Acceptance-Ref')
+    if a.manifest_transport == 'vercel':
+        assert a.fixture_revision and served_ref == a.fixture_revision, 'Pinned fixture source mismatch'
     assert len(manifest_body) < 2048
     manifest = json.loads(manifest_body)
     assert manifest['board'] == 'esp32dev' and manifest['benchFixture'] is True
@@ -73,6 +82,7 @@ try:
     e['fixtureManifest'] = manifest
     e['fixtureManifestSha256'] = hashlib.sha256(manifest_body).hexdigest()
     e['fixtureRevision'] = a.fixture_revision
+    e['manifestTransport'] = a.manifest_transport
     s.write(('\nota-bench ' + fixture + '\n').encode())
     e['fixtureUrl'] = fixture
     e['scheduledAfterLiveIdentityCheck'] = True

@@ -11,6 +11,12 @@ const version = z.string().regex(/^[a-f0-9]{40}$/);
 const sha256 = z.string().regex(/^[a-f0-9]{64}$/);
 const image = z.object({ version, sha256, size: z.coerce.number().int().min(1).max(maxImage) });
 const manifest = image.extend({ board: z.literal('esp32dev'), storageSchema: z.literal(2), url: z.string().url() });
+const fixtureNode = z.enum(['esp32-d01de2f4e9d4', 'esp32-7839a3f4e9d4', 'esp32-986aa3f4e9d4', 'esp32-3013a5f4e9d4']);
+const fixtureQuery = z.object({
+  fixtureNode, fixtureCase: z.enum(['success', 'rollback']), fixtureSet: z.literal('v18'),
+}).strict();
+const fixtureManifest = manifest.extend({ benchFixture: z.literal(true), targetNodeId: fixtureNode });
+const productionOrigin = 'https://esp32-fleet-iot-project3.vercel.app';
 
 function imageUrl(commit: string) {
   return `${releases}/fleet-${commit}/esp32dev-${commit}.bin`;
@@ -45,6 +51,32 @@ async function readBounded(response: Response, maximum: number) {
 // origin, not an arbitrary URL proxy. Device ingestion remains authenticated.
 export async function GET(request: Request) {
   const url = new URL(request.url);
+  // Temporary read-only acceptance channel. No flag means no fixture access.
+  // Only an operator-selected USB bench image consumes this node-bound channel.
+  if (url.searchParams.has('fixtureNode')) {
+    const pinnedRef = process.env.OTA_ACCEPTANCE_REF || '';
+    if (!version.safeParse(pinnedRef).success) return new Response('Not found', { status: 404 });
+    const query = fixtureQuery.safeParse(Object.fromEntries(url.searchParams));
+    if (!query.success) return Response.json({ error: 'invalid acceptance reference' }, { status: 400 });
+    try {
+      const selected = query.data;
+      const source = `https://raw.githubusercontent.com/rohitlaikhuman8-ui/IOTProject/${pinnedRef}/docs/ota/${selected.fixtureSet}/${selected.fixtureNode}/${selected.fixtureCase}.json`;
+      const response = await fetch(source, { cache: 'force-cache', redirect: 'error', signal: AbortSignal.timeout(10000) });
+      const data = fixtureManifest.parse(JSON.parse((await readBounded(response, 2047)).toString('utf8')));
+      const expected = new URL('/v1/firmware', productionOrigin);
+      expected.search = new URLSearchParams({ version: data.version, sha256: data.sha256, size: String(data.size) }).toString();
+      if (data.targetNodeId !== selected.fixtureNode || data.url !== expected.toString()) {
+        throw new Error('Acceptance target/origin mismatch');
+      }
+      return Response.json(data, { headers: {
+        'Cache-Control': 'no-store', 'X-OTA-Acceptance-Ref': pinnedRef,
+      } });
+    } catch {
+      return Response.json({ error: 'acceptance fixture temporarily unavailable' }, {
+        status: 502, headers: { 'Cache-Control': 'no-store', 'Retry-After': '5' },
+      });
+    }
+  }
   const binary = url.searchParams.has('version');
   const parsed = binary ? image.safeParse(Object.fromEntries(url.searchParams)) : null;
   if (parsed && !parsed.success) return Response.json({ error: 'invalid image reference' }, { status: 400 });
